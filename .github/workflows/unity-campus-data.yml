@@ -1,0 +1,55 @@
+name: Update campus data for the Unity game
+
+# Downloads the real Legon map (OpenStreetMap) and terrain, converts them for Unity
+# and commits unity/Assets/GiftHunt/Resources/legon-campus.json.
+# Runs when the converter changes, every month, or by hand (Actions > this workflow > Run workflow).
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "tools/unity-campus-data.py"
+      - ".github/workflows/unity-campus-data.yml"
+  workflow_dispatch:
+  schedule:
+    - cron: "41 4 1 * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: "unity-campus-data"
+  cancel-in-progress: false
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download real campus map data (OpenStreetMap)
+        run: bash tools/fetch-osm.sh
+        timeout-minutes: 8
+
+      - name: Download real terrain (open elevation tiles)
+        run: bash tools/fetch-terrain.sh
+        continue-on-error: true
+        timeout-minutes: 4
+
+      - name: Convert for Unity
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 tools/unity-campus-data.py ug-osm.json terrain unity/Assets/GiftHunt/Resources/legon-campus.json
+
+      - name: Commit the new data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add unity/Assets/GiftHunt/Resources/legon-campus.json
+          if git diff --cached --quiet; then
+            echo "Campus data unchanged"
+          else
+            git commit -m "Update Legon campus data for the Unity game (OpenStreetMap)"
+            git push
+          fi
