@@ -31,6 +31,11 @@ jobs:
         continue-on-error: true
         timeout-minutes: 8
 
+      - name: Download real terrain (open elevation tiles)
+        run: bash tools/fetch-terrain.sh
+        continue-on-error: true
+        timeout-minutes: 4
+
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
 

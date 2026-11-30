@@ -382,6 +382,7 @@
       <div class="g-divider"></div>
       <button class="g-btn" id="btn-fireworks" title="Launch a fireworks salvo">🎆 Fireworks</button>
       <div class="g-divider"></div>
+      <button class="g-btn" id="btn-daynight" title="Switch Real Legon between a sunny day and a snowy Christmas night" style="display:none">🌙 Night</button>
       <button class="g-btn" id="btn-real" title="Switch between the Christmas village and the real campus layout from OpenStreetMap">🗺 Real Legon</button>
       <div class="g-divider"></div>
       <button class="g-btn" id="btn-open-wish" title="Change the text on the Main Gate banner">💌 Gate Banner</button>
@@ -435,7 +436,7 @@
   </div>
 
   <div class="osm-overlay" id="osm-overlay"><div class="osm-overlay-card"><span class="osm-spinner"></span><span id="osm-status">Loading…</span></div></div>
-  <div class="osm-attrib" id="osm-attrib">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL)</div>
+  <div class="osm-attrib" id="osm-attrib">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL) · Terrain: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a> · Cars: <a href="https://kenney.nl" target="_blank" rel="noopener">Kenney</a> (CC0)</div>
   <div class="ug-toast" id="ug-toast"></div>
 
   <audio id="bgMusic" src="music.mp3" loop autoplay preload="auto"></audio>
@@ -445,6 +446,7 @@
   <script src="city3d.js"></script>
   <script src="ug-campus.js"></script>
   <script src="ug-photos.js"></script>
+  <script src="vendor/GLTFLoader.js"></script>
   <script src="ug-osm.js"></script>
 
   <script>
@@ -509,6 +511,12 @@
 
       // Real Legon: switch between the Christmas village and the OpenStreetMap campus
       const btnReal = document.getElementById("btn-real");
+      const btnDayNight = document.getElementById("btn-daynight");
+      btnDayNight.addEventListener("click", () => {
+        const next = cityApp.realTime === "night" ? "day" : "night";
+        cityApp.setRealTime(next);
+        btnDayNight.textContent = next === "night" ? "☀️ Day" : "🌙 Night";
+      });
       const osmOverlay = document.getElementById("osm-overlay");
       const osmStatus = document.getElementById("osm-status");
       const osmAttrib = document.getElementById("osm-attrib");
@@ -527,6 +535,7 @@
       btnReal.addEventListener("click", async () => {
         if (cityApp.realMode) {
           cityApp.exitRealMode();
+          btnDayNight.style.display = "none";
           btnReal.classList.remove("active");
           btnReal.textContent = "🗺 Real Legon";
           osmAttrib.classList.remove("open");
@@ -537,9 +546,11 @@
           await cityApp.enterRealMode(msg => { osmStatus.textContent = msg; });
           btnReal.classList.add("active");
           btnReal.textContent = "🎄 Christmas village";
+          btnDayNight.style.display = "";
+          btnDayNight.textContent = cityApp.realTime === "night" ? "☀️ Day" : "🌙 Night";
           osmAttrib.classList.add("open");
           const st = cityApp.osmStats;
-          if (st) toast(`Real Legon: ${st.buildings} buildings from OpenStreetMap`);
+          if (st) toast(`Real Legon: ${st.buildings} buildings, ${st.trees} trees${st.terrain ? ", real terrain" : ""}`);
         } catch (e) {
           console.error(e);
           toast("Couldn't load the OpenStreetMap data. Check your connection and try again.");

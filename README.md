@@ -25,9 +25,19 @@ All University of Ghana changes live in **`ug-campus.js`**, which extends the or
 
 - **📷 Real campus photos**: when you fly to a landmark or hall, a card shows real photos of that place from Wikimedia Commons, with the photographer and licence pulled live from Commons. Turn it on or off with the **📷 Photos** button. Photos are set in **`ug-photos.js`** (`UG_PHOTOS`).
 
-- **🗺 Real Legon**: switches from the Christmas village to the **real campus layout** built from OpenStreetMap. Every mapped building is extruded in 3D with lit windows and snowy roofs, along with the real roads, street lights, parks, pitches and trees. Labels show Balme Library, the Great Hall and the halls, and the dock buttons fly to their real positions. The code is in **`ug-osm.js`**.
+- **🗺 Real Legon**: a living 3D University of Ghana built from open data. You get the **real hills** (Legon Hill and the Great Hall) from open elevation data, and every mapped building with **white walls and UG-style terracotta hipped roofs**. The real roads have lane markings and the footpaths are paved. There are thousands of **shade trees and palms**, **cars driving** the campus roads (lots of taxis) and **students walking** the paths. Switch between **☀️ sunny day** and a **🌙 snowy Christmas night** with lit windows. The code is in **`ug-osm.js`**.
 
 The interface is in English. Use the **💌 Gate Banner** button to change the gate text.
+
+## Open data & assets used in Real Legon
+| What | Source | Licence |
+|---|---|---|
+| Buildings, roads, green areas, trees | [OpenStreetMap](https://www.openstreetmap.org/copyright) via Overpass (`tools/fetch-osm.sh` → `ug-osm.json`) | ODbL, © OpenStreetMap contributors |
+| Hills / elevation | [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Terrarium; SRTM and other public sources), via `tools/fetch-terrain.sh` → `terrain/` | Open data; see the registry page for per-source attribution |
+| Cars (taxi, sedan, van, SUV, truck, police) | [Kenney Car Kit](https://kenney.nl), `assets/cars/` | CC0 (public domain) |
+| Grass texture | [three.js examples](https://github.com/mrdoob/three.js), `assets/textures/grass.jpg` | MIT |
+| glTF loader | three.js r128 `GLTFLoader.js`, `vendor/` | MIT |
+| Trees, people, roofs, road textures | Generated in code (`ug-osm.js`) | — |
 
 ## Map data
 Real Legon uses map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License (ODbL). On every deploy (and weekly), `tools/fetch-osm.sh` downloads the campus from the Overpass API into `ug-osm.json`. If that file is missing, the app downloads the data live in the browser.
