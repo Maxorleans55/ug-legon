@@ -24,7 +24,12 @@ const UGResponsive = {
 
   // Split "🎆 Fireworks" into an icon and a label span the CSS can hide on phones
   splitLabel(el) {
-    if (!el || el.querySelector(".lbl, .eq")) return;
+    if (!el || el.querySelector(".lbl, .eq, svg.ico")) return;
+    // Prefer a professional SVG icon (ug-icons.js) over the emoji
+    if (window.UGIcons) {
+      UGIcons.decorate(el);
+      if (el.querySelector("svg.ico")) return;
+    }
     const text = (el.textContent || "").trim();
     const m = text.match(/^(\S+)\s+(.+)$/);
     if (!m || /^[A-Za-z0-9]/.test(m[1])) return;
