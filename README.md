@@ -53,6 +53,16 @@ Switches to the **real University of Ghana campus**, rebuilt in 3D from open dat
 ### 🎅 Santa's Village
 Opens [**Santa Is Coming**](https://github.com/Puppo/santa-is-coming) by Luca Del Puppo inside the app: Santa's village with camera tours, a sleigh test flight, animated reindeer and elves, and a Christmas jukebox. Use the **🎅 Santa's Village** button, or fly to **Santa's Workshop** and tap **Enter Santa's Village**. The Christmas village pauses while it's open.
 
+### 🤖 Legon AI Guide
+Tap **AI Guide** (the gold button) to get a tour guide who:
+- **Walks you through** the Christmas village (11 stops) or the real campus (Balme Library, the Great Hall and the halls). The camera flies stop by stop, with spoken narration, captions and back / pause / next / end controls.
+- **Takes you anywhere:** *"take me to Commonwealth Hall"*, *"show me the fairground"*. It switches between the village and Real Legon by itself when needed.
+- **Tells you about places:** *"what is Balme Library?"*
+- **Controls the app:** *"switch to night"*, *"fireworks"*, *"open Santa's Village"*, *"bird's-eye view"*.
+- **Listens and speaks:** type or tap the microphone; answers are read aloud (toggle with the speaker icon). This uses the browser's built-in speech features where available.
+
+The built-in guide runs entirely in the app (free, works offline). Optionally, connect it to Claude for open-ended questions; see [AI Guide: optional Claude connection](#ai-guide-optional-claude-connection).
+
 ### ✨ Everywhere
 - An **animated logo intro** that starts the moment the app opens (tap to skip).
 - **Fits every screen:** phones (portrait and landscape), tablets and desktops, with touch controls and notch-safe spacing.
@@ -75,6 +85,7 @@ Opens [**Santa Is Coming**](https://github.com/Puppo/santa-is-coming) by Luca De
 | Orbit the view | Drag | Drag |
 | Zoom | Scroll | Pinch |
 | Fly to a building | Double-click it | Double-tap it |
+| Guided tour, directions, questions | **AI Guide** button (type or speak) | Bot button under the logo |
 | Jump to a place | Buttons along the bottom | Swipe the bottom bar, tap a button |
 | Free-fly | **F**, then WASD, Space/E up, Q/C down, Shift for speed | — |
 | Bird's-eye view | **G** | 🦅 button |
@@ -109,6 +120,16 @@ bash tools/fetch-terrain.sh      # elevation tiles            -> terrain/
 SANTA_BASE_PATH=/santa/ bash tools/build-santa.sh   # Santa's Village -> santa/
 ```
 
+### AI Guide: optional Claude connection
+The built-in guide answers place, tour and app questions on its own. To let it answer **anything** (with Claude), deploy the small proxy in `tools/ai-guide-worker.js` to Cloudflare Workers. It keeps your Anthropic API key secret; never put an API key in the website.
+
+1. `npm create cloudflare@latest legon-guide -- --type hello-world` and replace `src/index.js` with `tools/ai-guide-worker.js`.
+2. `npx wrangler secret put ANTHROPIC_API_KEY` (key from console.anthropic.com).
+3. Add the variable `ALLOWED_ORIGINS = "http://alive-school.me,https://maxorleans55.github.io,https://localhost,capacitor://localhost"`.
+4. `npx wrangler deploy`, then set `UG_GUIDE_CONFIG.endpoint` at the top of `ug-guide.js` to the Worker URL.
+
+Each open question is one small Claude request billed to your Anthropic account. Set a spend limit in the Anthropic console.
+
 ### Native apps (Capacitor 8)
 
 ```bash
@@ -127,6 +148,7 @@ App icon and splash sources are in `resources/`. Regenerate them with `npm run a
 | Christmas village | `city3d.js`, the original engine (unchanged), extended by `ug-campus.js` |
 | Real Legon | `ug-osm.js`: OpenStreetMap → extruded buildings, hipped roofs, road ribbons, instanced trees; terrain from elevation tiles; cars (glTF) and walkers on the road and path network |
 | Santa's Village | React + React Three Fiber app built at deploy time, opened in a portal (`ug-santa.js`) |
+| AI Guide | `ug-guide.js`: built-in intent understanding, guided tours, Web Speech API (speech synthesis + recognition); optional Claude via `tools/ai-guide-worker.js` |
 | Mobile & desktop | `ug-responsive.js` (layout, camera fit, touch, Android back button), `ug-install.js` (install prompts), `manifest.webmanifest` |
 | Apps | [Capacitor](https://capacitorjs.com) 8: `android/` and `ios/`, built by GitHub Actions |
 
@@ -142,6 +164,7 @@ App icon and splash sources are in `resources/`. Regenerate them with `npm run a
 ├── ug-responsive.js         Phones, tablets, desktops; touch; back button
 ├── ug-install.js            "Get the app" prompts (Android, iOS, desktop)
 ├── ug-icons.js              Interface icons (Lucide)
+├── ug-guide.js              Legon AI Guide (tours, directions, voice, optional Claude)
 ├── manifest.webmanifest     Installable web app
 ├── assets/                  Logo (brand/), cars (cars/), textures/
 ├── vendor/                  three.js GLTFLoader, licences
@@ -180,7 +203,8 @@ Every push to `main` runs three GitHub Actions workflows:
 | Grass texture, GLTFLoader, Three.js | [three.js](https://github.com/mrdoob/three.js) | MIT |
 | Interface icons | [Lucide](https://lucide.dev) (`ug-icons.js`) | ISC |
 | App shell | [Capacitor](https://capacitorjs.com) | MIT |
-| Logo, Real Legon, intro, apps and extensions | Christmas at Legon team | — |
+| Optional AI answers | [Claude](https://www.anthropic.com) (Anthropic API, via your own proxy) | Anthropic terms |
+| Logo, Real Legon, AI Guide, intro, apps and extensions | Christmas at Legon team | — |
 
 ## Roadmap
 - [ ] Permission from the original Christmas Village author (AnhTuan30012005)
