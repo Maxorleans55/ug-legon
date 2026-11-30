@@ -1,0 +1,17 @@
+{
+  "name": "Christmas at Legon",
+  "short_name": "Legon Xmas",
+  "description": "A 3D Christmas experience: a snowy Christmas village, Santa's Village and the real University of Ghana, Legon campus.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#02040a",
+  "theme_color": "#02040a",
+  "icons": [
+    { "src": "assets/brand/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/brand/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/brand/logo-mark.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

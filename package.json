@@ -1,0 +1,24 @@
+{
+  "name": "christmas-at-legon",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Christmas at Legon 3D: web app and Android app (Capacitor)",
+  "scripts": {
+    "build:www": "bash tools/build-www.sh",
+    "android:sync": "npm run build:www && npx cap sync android",
+    "android:open": "npx cap open android",
+    "ios:sync": "npm run build:www && npx cap sync ios",
+    "ios:open": "npx cap open ios",
+    "android:icons": "npx capacitor-assets generate --android --iconBackgroundColor '#06132f' --splashBackgroundColor '#02040a'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/ios": "^8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^8.6.3"
+  }
+}

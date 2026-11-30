@@ -1,0 +1,9 @@
+{
+  "appId": "com.maxorleans55.christmasatlegon",
+  "appName": "Christmas at Legon",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#02040a",
+    "allowMixedContent": false
+  }
+}

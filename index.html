@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#02040a">
+  <link rel="manifest" href="manifest.webmanifest">
   <title>Christmas at Legon 3D — University of Ghana</title>
   <meta name="description" content="Explore a snowy 3D Christmas version of the University of Ghana, Legon: Balme Library, the Great Hall, the Main Gate and the halls of residence.">
   <meta property="og:type" content="website">
@@ -11,7 +13,12 @@
   <meta property="og:image" content="https://anhtuan30012005.github.io/christmas-village-3d/card-photo.jpg">
   <meta property="og:url" content="https://anhtuan30012005.github.io/christmas-village-3d/">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+  <link rel="icon" type="image/svg+xml" href="assets/brand/logo-mark.svg">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Legon Xmas">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -370,9 +377,163 @@
       border: 1px solid rgba(255,214,110,0.8); color: #fff7d6; cursor: pointer;
       background: linear-gradient(135deg, rgba(160,20,36,0.95), rgba(110,12,24,0.95)); box-shadow: 0 10px 30px rgba(160,20,36,0.45); }
     .santa-cta.show { opacity: 1; pointer-events: auto; transform: translateX(-50%); }
+
+    /* ---------- Brand + intro ---------- */
+    .brand-logo { width: 22px; height: 22px; border-radius: 50%; display: block; }
+    .ug-intro { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 26px; background: radial-gradient(ellipse at 50% 42%, #0d2556 0%, #06132f 42%, #02040a 100%); color: #fff; cursor: pointer;
+      transition: opacity 0.7s ease, transform 0.7s ease; padding: env(safe-area-inset-top) 20px env(safe-area-inset-bottom); }
+    .ug-intro.leave { opacity: 0; transform: scale(1.04); pointer-events: none; }
+    .ugi-mark { width: min(46vmin, 260px); height: auto; overflow: visible; filter: drop-shadow(0 0 28px rgba(201,164,58,0.28)); }
+    .ugi-mark .ring, .ugi-mark .arm path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+    .ugi-mark .ring { animation: ugiDraw 1s 0.1s cubic-bezier(.65,0,.35,1) forwards; }
+    .ugi-mark .inner { opacity: 0; animation: ugiFade 0.8s 0.5s forwards; }
+    .ugi-mark .arm path { animation: ugiDraw 0.55s cubic-bezier(.3,.7,.3,1) forwards; animation-delay: calc(0.45s + var(--i) * 0.09s); }
+    .ugi-mark .arm path + path { animation-delay: calc(0.62s + var(--i) * 0.09s); }
+    .ugi-mark .arm path + path + path { animation-delay: calc(0.74s + var(--i) * 0.09s); }
+    .ugi-mark .hex, .ugi-mark .star { transform-box: fill-box; transform-origin: center; opacity: 0; }
+    .ugi-mark .hex { animation: ugiPop 0.5s 1.05s cubic-bezier(.2,1.4,.4,1) forwards; }
+    .ugi-mark .star { animation: ugiStar 0.75s 1.2s cubic-bezier(.2,1.5,.4,1) forwards, ugiGlint 2.4s 2s ease-in-out infinite; }
+    .ugi-mark .spin { transform-origin: 100px 100px; animation: ugiSpin 2.4s 0.2s cubic-bezier(.2,.8,.2,1) both; }
+    .ugi-word { text-align: center; font-family: 'Inter', 'Segoe UI', sans-serif; }
+    .ugi-kicker { font-size: clamp(11px, 2.6vmin, 15px); font-weight: 600; letter-spacing: 0.8em; color: #c9a43a; opacity: 0;
+      animation: ugiKicker 0.9s 1.35s cubic-bezier(.2,.8,.2,1) forwards; padding-left: 0.42em; }
+    .ugi-title { font-size: clamp(40px, 11vmin, 76px); font-weight: 800; letter-spacing: 0.18em; line-height: 1.05; padding-left: 0.18em;
+      background: linear-gradient(100deg, #ffffff 0%, #ffffff 40%, #f7e08a 50%, #ffffff 60%, #ffffff 100%); background-size: 250% 100%;
+      -webkit-background-clip: text; background-clip: text; color: transparent; opacity: 0; transform: translateY(14px);
+      animation: ugiRise 0.8s 1.5s cubic-bezier(.2,.8,.2,1) forwards, ugiShine 1.6s 2.2s ease-in-out forwards; background-position: 100% 0; }
+    .ugi-rule { width: 0; height: 2px; margin: 14px auto 12px; background: linear-gradient(90deg, transparent, #c9a43a, transparent);
+      animation: ugiRule 0.8s 1.75s ease forwards; }
+    .ugi-tag { font-size: clamp(9px, 2vmin, 12px); letter-spacing: 0.36em; color: rgba(226,232,240,0.7); opacity: 0; padding-left: 0.36em;
+      animation: ugiFade 0.8s 1.95s forwards; }
+    .ugi-skip { position: absolute; bottom: calc(22px + env(safe-area-inset-bottom)); font-size: 11px; letter-spacing: 0.12em;
+      color: rgba(148,163,184,0.6); opacity: 0; animation: ugiFade 0.6s 1.2s forwards; }
+    @keyframes ugiDraw { to { stroke-dashoffset: 0; } }
+    @keyframes ugiFade { to { opacity: 1; } }
+    @keyframes ugiPop { 0% { opacity: 0; transform: scale(0.4); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes ugiStar { 0% { opacity: 0; transform: scale(0) rotate(-120deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+    @keyframes ugiGlint { 0%, 100% { filter: none; } 50% { filter: drop-shadow(0 0 6px #f7e08a) brightness(1.25); } }
+    @keyframes ugiSpin { from { transform: rotate(-30deg); } to { transform: rotate(0); } }
+    @keyframes ugiKicker { from { opacity: 0; letter-spacing: 0.8em; } to { opacity: 1; letter-spacing: 0.42em; } }
+    @keyframes ugiRise { to { opacity: 1; transform: none; } }
+    @keyframes ugiShine { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+    @keyframes ugiRule { to { width: min(180px, 40vw); } }
+    @media (prefers-reduced-motion: reduce) {
+      .ug-intro *, .ug-intro *::before { animation: none !important; opacity: 1 !important; stroke-dashoffset: 0 !important; transform: none !important; }
+      .ugi-rule { width: min(180px, 40vw); }
+    }
+
+    /* ---------- Responsive layout ---------- */
+    .brand-float { top: max(18px, env(safe-area-inset-top)); left: max(20px, env(safe-area-inset-left)); }
+    .top-actions { top: max(18px, env(safe-area-inset-top)); right: max(20px, env(safe-area-inset-right)); max-width: calc(100vw - 250px);
+      overflow-x: auto; scrollbar-width: none; }
+    .top-actions::-webkit-scrollbar { display: none; }
+    .bottom-dock { bottom: max(20px, env(safe-area-inset-bottom)); }
+    html.touch #btn-freefly, html.touch .god-keys { display: none !important; }
+    @media (max-width: 1100px) {
+      .top-actions .lbl { display: none; }
+      .top-actions { max-width: calc(100vw - 230px); }
+    }
+    @media (max-width: 760px), (max-height: 500px) {
+      .brand-float { top: max(10px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); padding: 6px; }
+      .brand-name { display: none; }
+      .top-actions { top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right));
+        max-width: calc(100vw - 64px); gap: 0; padding: 4px 6px; }
+      .top-actions .g-divider { display: none; }
+      .top-actions .g-btn { padding: 7px 9px; font-size: 1rem; }
+      .bottom-dock { left: 8px; right: 8px; transform: none; max-width: none; bottom: max(10px, env(safe-area-inset-bottom));
+        justify-content: flex-start; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 26px), transparent 100%);
+        mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 26px), transparent 100%); scroll-snap-type: x proximity; }
+      .bottom-dock .g-btn { scroll-snap-align: start; padding: 8px 10px; }
+      .hint-badge { bottom: calc(62px + env(safe-area-inset-bottom)); font-size: 0.66rem; max-width: 92vw; text-align: center; white-space: normal; }
+      .god-hud { max-width: calc(100vw - 20px); top: 60px; }
+      .osm-attrib { left: 8px; right: 8px; bottom: calc(60px + env(safe-area-inset-bottom)); font-size: 0.6rem; border-radius: 10px; text-align: center; }
+      .santa-cta { bottom: calc(66px + env(safe-area-inset-bottom)); font-size: 0.82rem; }
+      .ug-photo-card { top: auto; right: 8px; bottom: calc(64px + env(safe-area-inset-bottom)); width: min(240px, calc(100vw - 16px)); }
+      .santa-credit { margin-left: 0; width: 100%; font-size: 0.6rem; }
+      .santa-bar { padding: max(6px, env(safe-area-inset-top)) 10px 6px; gap: 6px 10px; }
+      .modal-card { width: calc(100vw - 32px) !important; max-width: 420px; }
+    }
+    @media (max-height: 500px) {
+      .hint-badge { display: none; }
+      .ug-photo-card { top: max(56px, env(safe-area-inset-top)); bottom: auto; width: 210px; }
+      .ugi-mark { width: 34vmin; }
+      .ug-intro { gap: 12px; }
+    }
+    @media (max-width: 420px) {
+      .top-actions .g-btn { padding: 6px 7px; }
+      .ug-photo-card { left: 8px; right: 8px; width: auto; }
+    }
+
+    /* ---------- Install prompt ---------- */
+    .ug-install { position: fixed; z-index: 70; left: 50%; top: max(76px, calc(env(safe-area-inset-top) + 60px)); width: min(520px, calc(100vw - 24px));
+      transform: translate(-50%, -14px); opacity: 0; pointer-events: none; transition: all 0.4s cubic-bezier(.2,.8,.2,1);
+      display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 16px;
+      background: rgba(6, 19, 47, 0.94); border: 1px solid rgba(201,164,58,0.65); box-shadow: 0 18px 44px rgba(0,0,0,0.55);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); color: #f1f5f9; }
+    .ug-install.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+    .ugin-logo { width: 46px; height: 46px; border-radius: 12px; flex: none; }
+    .ugin-text { flex: 1; min-width: 0; }
+    .ugin-title { font-weight: 700; font-size: 0.92rem; }
+    .ugin-sub { font-size: 0.74rem; color: #cbd5e1; margin-top: 2px; line-height: 1.35; }
+    .ugin-sub a { color: #f5e663; }
+    .ugin-share { display: inline-block; vertical-align: -2px; color: #f5e663; }
+    .ugin-actions { display: flex; gap: 6px; flex: none; }
+    .ugin-later, .ugin-go { font: inherit; font-size: 0.8rem; border-radius: 999px; padding: 8px 14px; cursor: pointer; text-decoration: none; }
+    .ugin-later { background: transparent; border: 1px solid rgba(255,255,255,0.22); color: #cbd5e1; }
+    .ugin-go { background: linear-gradient(135deg, #f7e08a, #c9a43a); color: #06132f; font-weight: 800; border: 0; }
+    @media (max-width: 480px) {
+      .ug-install { flex-wrap: wrap; top: auto; bottom: calc(66px + env(safe-area-inset-bottom)); transform: translate(-50%, 14px); }
+      .ug-install.show { transform: translate(-50%, 0); }
+      .ugin-actions { width: 100%; justify-content: flex-end; }
+    }
   </style>
 </head>
 <body>
+  <!-- Animated logo intro (shown while the 3D scene loads; tap to skip) -->
+  <div class="ug-intro" id="ug-intro" role="img" aria-label="Christmas at Legon">
+    <svg class="ugi-mark" viewBox="0 0 200 200" aria-hidden="true"><defs>
+  <radialGradient id="ugl-disc" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#12306e"/><stop offset="1" stop-color="#06132f"/></radialGradient>
+  <linearGradient id="ugl-gold" gradientUnits="userSpaceOnUse" x1="20" y1="20" x2="180" y2="180"><stop offset="0" stop-color="#f7e08a"/><stop offset=".5" stop-color="#c9a43a"/><stop offset="1" stop-color="#f5e663"/></linearGradient>
+  <linearGradient id="ugl-ice" gradientUnits="userSpaceOnUse" x1="100" y1="20" x2="100" y2="180"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe6ff"/></linearGradient>
+</defs>
+      <circle cx="100" cy="100" r="98" fill="url(#ugl-disc)" opacity=".55"/>
+      <circle class="ring" pathLength="1" cx="100" cy="100" r="84" fill="none" stroke="url(#ugl-gold)" stroke-width="4" transform="rotate(-90 100 100)"/>
+      <circle class="inner" cx="100" cy="100" r="76" fill="none" stroke="#ffffff" stroke-opacity=".18" stroke-width="1"/>
+      <g class="spin"><g fill="none" stroke="url(#ugl-ice)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><g class="arm" style="--i:0" transform="rotate(0 100 100)"><path pathLength="1" d="M100 86 V38"/><path pathLength="1" d="M100 66 L87 54 M100 66 L113 54"/><path pathLength="1" d="M100 50 L92 42 M100 50 L108 42"/></g><g class="arm" style="--i:1" transform="rotate(60 100 100)"><path pathLength="1" d="M100 86 V38"/><path pathLength="1" d="M100 66 L87 54 M100 66 L113 54"/><path pathLength="1" d="M100 50 L92 42 M100 50 L108 42"/></g><g class="arm" style="--i:2" transform="rotate(120 100 100)"><path pathLength="1" d="M100 86 V38"/><path pathLength="1" d="M100 66 L87 54 M100 66 L113 54"/><path pathLength="1" d="M100 50 L92 42 M100 50 L108 42"/></g><g class="arm" style="--i:3" transform="rotate(180 100 100)"><path pathLength="1" d="M100 86 V38"/><path pathLength="1" d="M100 66 L87 54 M100 66 L113 54"/><path pathLength="1" d="M100 50 L92 42 M100 50 L108 42"/></g><g class="arm" style="--i:4" transform="rotate(240 100 100)"><path pathLength="1" d="M100 86 V38"/><path pathLength="1" d="M100 66 L87 54 M100 66 L113 54"/><path pathLength="1" d="M100 50 L92 42 M100 50 L108 42"/></g><g class="arm" style="--i:5" transform="rotate(300 100 100)"><path pathLength="1" d="M100 86 V38"/><path pathLength="1" d="M100 66 L87 54 M100 66 L113 54"/><path pathLength="1" d="M100 50 L92 42 M100 50 L108 42"/></g></g></g>
+      <polygon class="hex" points="100,84 113.9,92 113.9,108 100,116 86.1,108 86.1,92" fill="#06132f" stroke="url(#ugl-gold)" stroke-width="2"/>
+      <g fill="url(#ugl-gold)"><path class="star" d="M100 85 L104.2 95.8 L115 100 L104.2 104.2 L100 115 L95.8 104.2 L85 100 L95.8 95.8 Z"/></g>
+    </svg>
+    <div class="ugi-word">
+      <div class="ugi-kicker">CHRISTMAS AT</div>
+      <div class="ugi-title">LEGON</div>
+      <div class="ugi-rule"></div>
+      <div class="ugi-tag">A 3D CHRISTMAS EXPERIENCE</div>
+    </div>
+    <div class="ugi-skip">TAP TO SKIP</div>
+  </div>
+  <script>
+    (function () {
+      var el = document.getElementById("ug-intro");
+      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var minTime = reduce ? 900 : 3300, start = Date.now(), appReady = false, done = false;
+      function finish() {
+        if (done) return; done = true;
+        el.classList.add("leave");
+        setTimeout(function () { el.remove(); }, 800);
+      }
+      function check() { if (appReady && Date.now() - start >= minTime) finish(); }
+      var drawnResolve, drawn = new Promise(function (r) { drawnResolve = r; });
+      // Let the logo finish drawing before the heavy 3D build starts, so the animation stays smooth
+      setTimeout(function () { drawnResolve(); }, reduce ? 0 : 2050);
+      window.UGIntro = {
+        drawn: drawn,
+        ready: function () { appReady = true; setTimeout(check, Math.max(0, minTime - (Date.now() - start))); }
+      };
+      el.addEventListener("click", function () { drawnResolve(); if (appReady) finish(); else { minTime = 0; } });
+      setTimeout(finish, 9000); // never block the app
+    })();
+  </script>
   <!-- Full-Screen 3D Canvas -->
   <div id="city-canvas-container"></div>
 
@@ -380,7 +541,7 @@
   <div class="ui-layer" id="ui-layer">
     <!-- Top-Left Brand Emblem -->
     <div class="glass-pill brand-float">
-      <span class="brand-dot"></span>
+      <img class="brand-logo" src="assets/brand/logo-mark.svg" alt="">
       <span class="brand-name">Christmas at Legon · UG</span>
     </div>
 
@@ -402,6 +563,8 @@
       <button class="g-btn" id="btn-fireworks" title="Launch a fireworks salvo">🎆 Fireworks</button>
       <div class="g-divider"></div>
       <button class="g-btn" id="btn-daynight" title="Switch Real Legon between a sunny day and a snowy Christmas night" style="display:none">🌙 Night</button>
+      <button class="g-btn" id="btn-getapp" title="Install Christmas at Legon on your phone or computer">📲 Get the app</button>
+      <div class="g-divider"></div>
       <button class="g-btn" id="btn-santa" title="Visit Santa's Village (Santa Is Coming by Luca Del Puppo)">🎅 Santa's Village</button>
       <div class="g-divider"></div>
       <button class="g-btn" id="btn-real" title="Switch between the Christmas village and the real campus layout from OpenStreetMap">🗺 Real Legon</button>
@@ -471,13 +634,17 @@
   <script src="vendor/GLTFLoader.js"></script>
   <script src="ug-osm.js"></script>
   <script src="ug-santa.js"></script>
+  <script src="ug-responsive.js"></script>
+  <script src="ug-install.js"></script>
 
   <script>
-    document.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener("DOMContentLoaded", async () => {
+      if (window.UGIntro) await UGIntro.drawn;
       const container = document.getElementById("city-canvas-container");
       const cityApp = new LegonChristmas3D(container);
       cityApp.animate();
       window.cityApp = cityApp;
+      requestAnimationFrame(() => requestAnimationFrame(() => window.UGIntro && UGIntro.ready()));
 
       // Subtle Auto-Dim UI after inactivity for full immersion
       const uiLayer = document.getElementById("ui-layer");
@@ -540,6 +707,8 @@
         onOpen: () => { photoCard.hide(); santaCta.classList.remove("show"); }
       });
       document.getElementById("btn-santa").addEventListener("click", () => UGSanta.open());
+      UGResponsive.init(cityApp);
+      UGInstall.init();
       santaCta.addEventListener("click", () => UGSanta.open());
 
       // Dock labels: village names in the Christmas village, campus/hall names in Real Legon

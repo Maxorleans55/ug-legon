@@ -31,6 +31,19 @@ UG-themed village (off by default):
 
 The interface is in English. Use the **💌 Gate Banner** button to change the gate text.
 
+## 📱 Apps: Android, iOS and installable web app
+The site works on phones, tablets and desktops (responsive layout, touch controls, notch-safe). It opens with an animated **Christmas at Legon** logo intro (`index.html`, `assets/brand/`).
+
+| Platform | How users get it | Built by |
+|---|---|---|
+| **Android** | The site offers **"Get the Android app"** → downloads `christmas-at-legon.apk` from the [`android-latest` release](../../releases/tag/android-latest) | `.github/workflows/android.yml` (Capacitor + Gradle, on every push) |
+| **iPhone / iPad** | The site shows **Add to Home Screen** steps (full-screen web app). An unsigned `.ipa` is also published to the [`ios-latest` release](../../releases/tag/ios-latest) | `.github/workflows/ios.yml` (Capacitor + Xcode on macOS) |
+| **Desktop** (Chrome/Edge) | **📲 Get the app** / the browser's *Install app* | `manifest.webmanifest` |
+
+**About iOS signing:** Apple only lets *signed* apps run on iPhones. The `.ipa` is unsigned. You can sideload it with your own Apple ID (e.g. Sideloadly/AltStore, valid for 7 days), or join the Apple Developer Program ($99/year) and add signing to publish through TestFlight or the App Store. The Home Screen web app works on every iPhone today, with no signing.
+
+Native projects live in `android/` and `ios/` (Capacitor 8). Locally: `npm install`, then `npm run android:sync` / `npm run ios:sync`, and open them in Android Studio / Xcode (Xcode needs a Mac). App icon and splash sources are in `resources/`.
+
 ## 🎅 Santa's Village
 The **🎅 Santa's Village** button, or flying to **Santa's Workshop** and clicking **Enter Santa's Village**, opens [**Santa Is Coming**](https://github.com/Puppo/santa-is-coming) by **Luca Del Puppo** (MIT licence). It's an interactive 3D Santa's Village with camera tours, a sleigh test flight, animated reindeer and elves, and a Christmas jukebox. While it's open, the Christmas Village pauses its rendering and music; **← Back** returns you to the village.
 

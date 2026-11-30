@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Christmas at Legon</string>
+    <string name="title_activity_main">Christmas at Legon</string>
+    <string name="package_name">com.maxorleans55.christmasatlegon</string>
+    <string name="custom_url_scheme">com.maxorleans55.christmasatlegon</string>
+</resources>

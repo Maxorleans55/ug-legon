@@ -6,3 +6,11 @@ Thumbs.db
 
 # Built at deploy time by tools/build-santa.sh
 santa/
+
+# Android app (Capacitor) build outputs
+node_modules/
+www/
+christmas-at-legon.apk
+christmas-at-legon-unsigned.ipa
+Payload/
+build/
