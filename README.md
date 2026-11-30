@@ -1,92 +1,190 @@
-# Christmas at Legon 3D — University of Ghana
+<p align="center">
+  <img src="assets/brand/logo-mark.svg" alt="Christmas at Legon logo" width="120">
+</p>
 
-A snowy, interactive 3D Christmas version of the University of Ghana, Legon campus, running in the browser with Three.js / WebGL.
+<h1 align="center">Christmas at Legon</h1>
 
-> **Built on [Christmas Village 3D](https://github.com/AnhTuan30012005/christmas-village-3d) by AnhTuan30012005.**
-> The original repository has no licence, so all rights stay with its author. Get the author's permission before publishing this version publicly.
+<p align="center">
+  A 3D Christmas experience for the web, Android and iOS: a snowy Christmas village, Santa's Village,<br>
+  and the real University of Ghana, Legon campus built from open data.
+</p>
 
-## What's UG-specific
-The **Christmas village uses the original look** (Gothic cathedral, alpine clock tower, crimson archway) with an English interface. The UG-themed village below is still in **`ug-campus.js`**. To switch it back on, set `UG_VILLAGE_THEME = true` at the top of that file. The original engine (`city3d.js`) is unchanged.
+<p align="center">
+  <a href="http://alive-school.me/ug-legon/"><b>Open the live site</b></a> ·
+  <a href="../../releases/tag/android-latest">Android app</a> ·
+  <a href="../../releases/tag/ios-latest">iOS build</a>
+</p>
 
-UG-themed village (off by default):
+<p align="center">
+  <img src="docs/screenshots/village-desktop.jpg" alt="The Christmas village at night" width="100%">
+</p>
 
-- **Balme Library** replaces the Gothic cathedral: white walls, terracotta tiered roofs and a central clock tower.
-- **The Great Hall** sits on a snowy Legon Hill behind Akuafo Hall, with a colonnade and a slender clock tower.
-- **Legon Main Gate** replaces the welcome arch: UG midnight blue and gold, a "MERRY CHRISTMAS, LEGON" banner, and "University of Ghana · Legon · 1948" and "Integri Procedamus" plaques.
-- **Halls of residence**: each outer area is labelled and has its own camera button.
+> **Not affiliated with the University of Ghana.** This is an independent, non-commercial fan project by students.
 
-| Area | Hall |
+---
+
+## Contents
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [Controls](#controls)
+- [Get the app](#get-the-app)
+- [Run it locally](#run-it-locally)
+- [How it's built](#how-its-built)
+- [Project structure](#project-structure)
+- [Deployment](#deployment)
+- [Credits & licences](#credits--licences)
+- [Roadmap](#roadmap)
+
+## Features
+
+### 🎄 Christmas Village
+An animated winter valley: a Gothic cathedral, an alpine clock tower, a Christmas tree square, an ice lake with skaters, a fairground with a Ferris wheel, Santa's workshop, an ice castle, a ski slope with a chairlift, a windmill and reindeer ranch, a gingerbread carousel, a steam train circling the town, Santa's sleigh, aurora, fireworks and falling snow. Nearly 200 villagers go about their day. You can change the greeting on the archway with **💌 Arch Banner**.
+
+### 🗺 Real Legon
+Switches to the **real University of Ghana campus**, rebuilt in 3D from open data:
+- **Real hills** from open elevation data. Legon Hill and the Great Hall sit up high.
+- **Every mapped building** from OpenStreetMap, with white walls, louvred windows and UG-style **terracotta hipped roofs**.
+- **Real roads** with lane markings, paved footpaths, parks, pitches and thousands of **shade trees and palms**.
+- **Traffic and people:** cars (plenty of taxis) drive the campus roads and students walk the paths.
+- **Landmarks and halls:** labels for Balme Library, the Great Hall and the halls of residence; the dock buttons fly to their real positions.
+- **☀️ Day / 🌙 Night:** a sunny Accra day, or a snowy Christmas night with lit windows and street lights.
+- **📷 Real photos:** flying to a landmark shows freely licensed photos of it from Wikimedia Commons, with the photographer and licence credited.
+
+### 🎅 Santa's Village
+Opens [**Santa Is Coming**](https://github.com/Puppo/santa-is-coming) by Luca Del Puppo inside the app: Santa's village with camera tours, a sleigh test flight, animated reindeer and elves, and a Christmas jukebox. Use the **🎅 Santa's Village** button, or fly to **Santa's Workshop** and tap **Enter Santa's Village**. The Christmas village pauses while it's open.
+
+### ✨ Everywhere
+- An **animated logo intro** that starts the moment the app opens (tap to skip).
+- **Fits every screen:** phones (portrait and landscape), tablets and desktops, with touch controls and notch-safe spacing.
+- **Installable** on Android, iPhone/iPad (Home Screen) and desktop (Chrome/Edge).
+
+## Screenshots
+
+| Christmas village | Santa's Village |
 |---|---|
-| Ice lake (west) | Legon Hall: The Premier Hall |
-| Fairground (east) | Commonwealth Hall: Vandal City |
-| North village | Akuafo Hall: Hall of Excellence |
-| Ice castle (north-west) | Volta Hall |
-| Ski slope (north-east) | Mensah Sarbah Hall |
-| Windmill & reindeer (south-west) | Jean Nelson Aka Hall |
-| Carousel (south-east) | Elizabeth Frances Sey Hall |
+| <img src="docs/screenshots/village-cathedral.jpg" alt="Gothic cathedral in the Christmas village"> | <img src="docs/screenshots/santas-village.jpg" alt="Santa's Village opened inside the app"> |
 
-- **📷 Real campus photos**: when you fly to a landmark or hall, a card shows real photos of that place from Wikimedia Commons, with the photographer and licence pulled live from Commons. Turn it on or off with the **📷 Photos** button. Photos are set in **`ug-photos.js`** (`UG_PHOTOS`).
-
-- **🗺 Real Legon**: a living 3D University of Ghana built from open data. You get the **real hills** (Legon Hill and the Great Hall) from open elevation data, and every mapped building with **white walls and UG-style terracotta hipped roofs**. The real roads have lane markings and the footpaths are paved. There are thousands of **shade trees and palms**, **cars driving** the campus roads (lots of taxis) and **students walking** the paths. Switch between **☀️ sunny day** and a **🌙 snowy Christmas night** with lit windows. The code is in **`ug-osm.js`**.
-
-The interface is in English. Use the **💌 Gate Banner** button to change the gate text.
-
-## 📱 Apps: Android, iOS and installable web app
-The site works on phones, tablets and desktops (responsive layout, touch controls, notch-safe). It opens with an animated **Christmas at Legon** logo intro (`index.html`, `assets/brand/`).
-
-| Platform | How users get it | Built by |
-|---|---|---|
-| **Android** | The site offers **"Get the Android app"** → downloads `christmas-at-legon.apk` from the [`android-latest` release](../../releases/tag/android-latest) | `.github/workflows/android.yml` (Capacitor + Gradle, on every push) |
-| **iPhone / iPad** | The site shows **Add to Home Screen** steps (full-screen web app). An unsigned `.ipa` is also published to the [`ios-latest` release](../../releases/tag/ios-latest) | `.github/workflows/ios.yml` (Capacitor + Xcode on macOS) |
-| **Desktop** (Chrome/Edge) | **📲 Get the app** / the browser's *Install app* | `manifest.webmanifest` |
-
-**About iOS signing:** Apple only lets *signed* apps run on iPhones. The `.ipa` is unsigned. You can sideload it with your own Apple ID (e.g. Sideloadly/AltStore, valid for 7 days), or join the Apple Developer Program ($99/year) and add signing to publish through TestFlight or the App Store. The Home Screen web app works on every iPhone today, with no signing.
-
-Native projects live in `android/` and `ios/` (Capacitor 8). Locally: `npm install`, then `npm run android:sync` / `npm run ios:sync`, and open them in Android Studio / Xcode (Xcode needs a Mac). App icon and splash sources are in `resources/`.
-
-## 🎅 Santa's Village
-The **🎅 Santa's Village** button, or flying to **Santa's Workshop** and clicking **Enter Santa's Village**, opens [**Santa Is Coming**](https://github.com/Puppo/santa-is-coming) by **Luca Del Puppo** (MIT licence). It's an interactive 3D Santa's Village with camera tours, a sleigh test flight, animated reindeer and elves, and a Christmas jukebox. While it's open, the Christmas Village pauses its rendering and music; **← Back** returns you to the village.
-
-- It is **built at deploy time** by `tools/build-santa.sh` (pinned to a tested commit) into `santa/`, so it's served at `<your site>/santa/`. `santa/` is git-ignored; nothing needs committing.
-- If that build ever fails, the portal opens the author's live site instead.
-- Its assets (Poly Haven, Kenney, Quaternius, Wikimedia Commons music) are CC0, public domain or Creative Commons. Their credits ship with the build at `santa/CREDITS.md` and are linked from the portal bar.
-
-## Open data & assets used in Real Legon
-| What | Source | Licence |
-|---|---|---|
-| Buildings, roads, green areas, trees | [OpenStreetMap](https://www.openstreetmap.org/copyright) via Overpass (`tools/fetch-osm.sh` → `ug-osm.json`) | ODbL, © OpenStreetMap contributors |
-| Hills / elevation | [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Terrarium; SRTM and other public sources), via `tools/fetch-terrain.sh` → `terrain/` | Open data; see the registry page for per-source attribution |
-| Cars (taxi, sedan, van, SUV, truck, police) | [Kenney Car Kit](https://kenney.nl), `assets/cars/` | CC0 (public domain) |
-| Grass texture | [three.js examples](https://github.com/mrdoob/three.js), `assets/textures/grass.jpg` | MIT |
-| glTF loader | three.js r128 `GLTFLoader.js`, `vendor/` | MIT |
-| Trees, people, roofs, road textures | Generated in code (`ug-osm.js`) | — |
-
-## Map data
-Real Legon uses map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License (ODbL). On every deploy (and weekly), `tools/fetch-osm.sh` downloads the campus from the Overpass API into `ug-osm.json`. If that file is missing, the app downloads the data live in the browser.
-
-If a building or hall isn't labelled, its name is missing in OpenStreetMap. You can add it at [openstreetmap.org](https://www.openstreetmap.org) and it'll show up after the next deploy.
-
-## Photo credits
-All real photos are freely licensed files from [Wikimedia Commons, Category: University of Ghana](https://commons.wikimedia.org/wiki/Category:University_of_Ghana). They aren't stored in this repo; they load directly from Commons, and each card shows the photographer, licence and a link to the file page. Commonwealth, Volta, Mensah Sarbah, Jean Nelson Aka and E. F. Sey halls have no open-licence photos on Commons yet. Upload your own there and add the file name to `UG_PHOTOS`.
+| Logo intro | On a phone |
+|---|---|
+| <img src="docs/screenshots/logo-intro.jpg" alt="Animated logo intro frames"> | <img src="docs/screenshots/phone.jpg" alt="The app on a phone" width="220"> |
 
 ## Controls
-- Drag to orbit, scroll to zoom, **double-click** any building to fly to it.
-- **F**: free-fly mode (WASD to fly, drag to look, Space/E up, Q/C down, Shift faster).
-- **G**: bird's-eye view.
-- **🚶 Tour**: a cinematic fly-through.
 
-## Run locally
+| Action | Mouse / keyboard | Touch |
+|---|---|---|
+| Orbit the view | Drag | Drag |
+| Zoom | Scroll | Pinch |
+| Fly to a building | Double-click it | Double-tap it |
+| Jump to a place | Buttons along the bottom | Swipe the bottom bar, tap a button |
+| Free-fly | **F**, then WASD, Space/E up, Q/C down, Shift for speed | — |
+| Bird's-eye view | **G** | 🦅 button |
+| Cinematic tour | 🚶 Tour | 🚶 Tour |
+
+## Get the app
+
+| Platform | How |
+|---|---|
+| **Android** | Open the site on your phone and tap **Install** when prompted, or download `christmas-at-legon.apk` from the [android-latest release](../../releases/tag/android-latest). Android will ask you to allow installs from your browser. |
+| **iPhone / iPad** | Open the site in Safari, tap **Share**, then **Add to Home Screen**. It opens full-screen like an app. |
+| **Desktop** | In Chrome or Edge, click **📲 Get the app** or the install icon in the address bar. |
+
+**About iOS builds:** an unsigned `.ipa` is published to the [ios-latest release](../../releases/tag/ios-latest). Apple only lets *signed* apps run on iPhones, so it needs to be signed with an Apple ID (for example with Sideloadly or AltStore), or through the Apple Developer Program for TestFlight or the App Store. The Home Screen version works on every iPhone without signing.
+
+## Run it locally
+
 It's a static site with no build step:
 
 ```bash
-python3 -m http.server 8000
+git clone https://github.com/Maxorleans55/ug-legon.git
+cd ug-legon
+python -m http.server 8000
 # open http://localhost:8000
 ```
 
-## Deploy
-`.github/workflows/deploy.yml` publishes to GitHub Pages on every push to `main`.
+Real Legon downloads its map data in the browser when `ug-osm.json` isn't present. To bundle the data locally (the deploy does this automatically):
 
-## To-do before going public
-- [ ] Get permission from the original author (AnhTuan30012005).
-- [ ] Replace `music.mp3` with a track you have the rights to (its source is unknown).
-- [ ] Have UG check the use of the university's name, colours and motto if this becomes official.
+```bash
+bash tools/fetch-osm.sh          # OpenStreetMap campus data  -> ug-osm.json
+bash tools/fetch-terrain.sh      # elevation tiles            -> terrain/
+SANTA_BASE_PATH=/santa/ bash tools/build-santa.sh   # Santa's Village -> santa/
+```
+
+### Native apps (Capacitor 8)
+
+```bash
+npm install
+npm run android:sync     # copy the site into android/ (open with: npm run android:open)
+npm run ios:sync         # copy the site into ios/     (open with: npm run ios:open, needs a Mac with Xcode)
+```
+
+App icon and splash sources are in `resources/`. Regenerate them with `npm run android:icons`.
+
+## How it's built
+
+| Layer | Technology |
+|---|---|
+| 3D engine | [Three.js](https://threejs.org) r128 (WebGL), plain JavaScript, no build step |
+| Christmas village | `city3d.js`, the original engine (unchanged), extended by `ug-campus.js` |
+| Real Legon | `ug-osm.js`: OpenStreetMap → extruded buildings, hipped roofs, road ribbons, instanced trees; terrain from elevation tiles; cars (glTF) and walkers on the road and path network |
+| Santa's Village | React + React Three Fiber app built at deploy time, opened in a portal (`ug-santa.js`) |
+| Mobile & desktop | `ug-responsive.js` (layout, camera fit, touch, Android back button), `ug-install.js` (install prompts), `manifest.webmanifest` |
+| Apps | [Capacitor](https://capacitorjs.com) 8: `android/` and `ios/`, built by GitHub Actions |
+
+## Project structure
+
+```
+├── index.html               Page, UI, logo intro, styles
+├── city3d.js                Original Christmas Village engine (AnhTuan30012005)
+├── ug-campus.js             Extensions; optional UG-themed village (UG_VILLAGE_THEME)
+├── ug-osm.js                Real Legon: OpenStreetMap + terrain + traffic + walkers
+├── ug-photos.js             Real campus photos from Wikimedia Commons
+├── ug-santa.js              Santa's Village portal
+├── ug-responsive.js         Phones, tablets, desktops; touch; back button
+├── ug-install.js            "Get the app" prompts (Android, iOS, desktop)
+├── ug-icons.js              Interface icons (Lucide)
+├── manifest.webmanifest     Installable web app
+├── assets/                  Logo (brand/), cars (cars/), textures/
+├── vendor/                  three.js GLTFLoader, licences
+├── tools/                   Data and build scripts (OSM, terrain, Santa, www)
+├── resources/               App icon and splash sources
+├── android/  ios/           Capacitor native projects
+├── docs/screenshots/        README images
+└── .github/workflows/       deploy.yml (site), android.yml (APK), ios.yml (IPA)
+```
+
+## Deployment
+
+Every push to `main` runs three GitHub Actions workflows:
+
+| Workflow | What it does | Output |
+|---|---|---|
+| `deploy.yml` | Downloads the OpenStreetMap data and terrain, builds Santa's Village, publishes the site (also refreshes the map data weekly) | GitHub Pages site |
+| `android.yml` | Bundles everything into the Android app and builds it | `christmas-at-legon.apk` on the **android-latest** release |
+| `ios.yml` | Builds the iOS app on macOS | `christmas-at-legon-unsigned.ipa` on the **ios-latest** release |
+
+**Repository settings needed:**
+- **Settings → Pages → Source:** GitHub Actions.
+- **Settings → Actions → General → Workflow permissions:** Read and write (so the apps can be published as releases).
+- GitHub Pages and public app downloads need the repository to be **public** (or a paid plan for Pages on private repositories).
+
+## Credits & licences
+
+| What | By | Licence |
+|---|---|---|
+| Christmas Village engine (`city3d.js`, `index.html` base) | [AnhTuan30012005/christmas-village-3d](https://github.com/AnhTuan30012005/christmas-village-3d) | No licence published; all rights reserved by the author |
+| Santa Is Coming (Santa's Village) | [Luca Del Puppo](https://github.com/Puppo/santa-is-coming) | MIT; its assets are credited in `santa/CREDITS.md` |
+| Map data | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | ODbL |
+| Elevation | [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (SRTM and other public sources) | Open data |
+| Campus photos | Photographers on [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:University_of_Ghana), credited in-app | Each file's own licence (CC BY / CC BY-SA / CC0) |
+| Cars | [Kenney Car Kit](https://kenney.nl) | CC0 |
+| Grass texture, GLTFLoader, Three.js | [three.js](https://github.com/mrdoob/three.js) | MIT |
+| Interface icons | [Lucide](https://lucide.dev) (`ug-icons.js`) | ISC |
+| App shell | [Capacitor](https://capacitorjs.com) | MIT |
+| Logo, Real Legon, intro, apps and extensions | Christmas at Legon team | — |
+
+## Roadmap
+- [ ] Permission from the original Christmas Village author (AnhTuan30012005)
+- [ ] Replace `music.mp3` with a properly licensed track (for example the CC/public-domain carols used by Santa Is Coming)
+- [ ] Realistic students (Microsoft Rocketbox avatars + Mixamo animations) and smarter campus traffic
+- [ ] Photoreal campus (Google Photorealistic 3D Tiles if Legon is covered, or photogrammetry scans of landmarks)
+- [ ] Signed iOS build via TestFlight

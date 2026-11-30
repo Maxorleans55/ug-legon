@@ -6,7 +6,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 SANTA_REPO="https://github.com/Puppo/santa-is-coming.git"
 SANTA_REF="e9aa4513227999c07e874867918dc1a30d83fc5a"
-BASE="${SANTA_BASE_PATH:-/ug-legon/santa/}"
+BASE="${SANTA_BASE_PATH:-/santa/}"
 
 work="$(mktemp -d)"
 git clone -q "$SANTA_REPO" "$work/santa" || { echo "Clone failed"; exit 0; }

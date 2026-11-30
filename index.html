@@ -489,6 +489,25 @@
       .ug-install.show { transform: translate(-50%, 0); }
       .ugin-actions { width: 100%; justify-content: flex-end; }
     }
+
+    /* ---------- Icons (Lucide) ---------- */
+    .ico { width: 1.08em; height: 1.08em; flex: none; display: inline-block; vertical-align: -0.17em; }
+    .g-btn .ico { width: 15px; height: 15px; }
+    .top-actions .g-btn .ico { width: 16px; height: 16px; }
+    @media (max-width: 760px), (max-height: 500px) {
+      .top-actions .g-btn .ico { width: 19px; height: 19px; }
+      .bottom-dock .g-btn .ico { width: 16px; height: 16px; }
+    }
+    .g-btn.active .ico, .g-btn:hover .ico { color: inherit; }
+    .ugp-kicker .ico, .modal-title .ico, .santa-title .ico { color: #c9a43a; margin-right: 4px; }
+    .ugp-close .ico { width: 16px; height: 16px; }
+    .ugp-nav { display: flex; align-items: center; justify-content: center; }
+    .ugp-nav .ico { width: 18px; height: 18px; }
+    .santa-cta { display: inline-flex; align-items: center; gap: 8px; }
+    .santa-cta .ico { width: 18px; height: 18px; }
+    .santa-back { display: inline-flex; align-items: center; gap: 6px; }
+    #god-zone { display: inline-flex; align-items: center; gap: 6px; }
+    #god-zone .ico { color: #38bdf8; }
   </style>
 </head>
 <body>
@@ -636,6 +655,7 @@
   <script defer src="vendor/GLTFLoader.js"></script>
   <script defer src="ug-osm.js"></script>
   <script defer src="ug-santa.js"></script>
+  <script defer src="ug-icons.js"></script>
   <script defer src="ug-responsive.js"></script>
   <script defer src="ug-install.js"></script>
 
@@ -711,6 +731,7 @@
       document.getElementById("btn-santa").addEventListener("click", () => UGSanta.open());
       UGResponsive.init(cityApp);
       UGInstall.init();
+      UGIcons.decorateStatic(cityApp);
       santaCta.addEventListener("click", () => UGSanta.open());
 
       // Dock labels: village names in the Christmas village, campus/hall names in Real Legon
