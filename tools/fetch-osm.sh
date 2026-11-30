@@ -12,8 +12,8 @@ ENDPOINTS=(
   "https://overpass.kumi.systems/api/interpreter"
 )
 
-AREA_QUERY='[out:json][timeout:120];
-(way["amenity"="university"]["name"~"University of Ghana",i];relation["amenity"="university"]["name"~"University of Ghana",i];)->.uni;
+AREA_QUERY='[out:json][timeout:120][bbox:5.6300,-0.2080,5.6700,-0.1700];
+(way["amenity"="university"]["name"="University of Ghana"];relation["amenity"="university"]["name"="University of Ghana"];)->.uni;
 .uni out geom;
 .uni map_to_area->.campus;
 (way["building"](area.campus);relation["building"](area.campus);way["highway"](area.campus);way["leisure"](area.campus);way["landuse"](area.campus);way["natural"](area.campus);way["amenity"="parking"](area.campus);node["natural"="tree"](area.campus);node["barrier"="gate"](area.campus););

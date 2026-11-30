@@ -11,8 +11,8 @@
 
 const UG_OSM = {
   // Campus area query (University of Ghana polygon), with a bounding-box fallback
-  areaQuery: `[out:json][timeout:120];
-(way["amenity"="university"]["name"~"University of Ghana",i];relation["amenity"="university"]["name"~"University of Ghana",i];)->.uni;
+  areaQuery: `[out:json][timeout:120][bbox:5.6300,-0.2080,5.6700,-0.1700];
+(way["amenity"="university"]["name"="University of Ghana"];relation["amenity"="university"]["name"="University of Ghana"];)->.uni;
 .uni out geom;
 .uni map_to_area->.campus;
 (way["building"](area.campus);relation["building"](area.campus);way["highway"](area.campus);way["leisure"](area.campus);way["landuse"](area.campus);way["natural"](area.campus);way["amenity"="parking"](area.campus);node["natural"="tree"](area.campus);node["barrier"="gate"](area.campus););
@@ -30,6 +30,7 @@ out geom;`,
 
   // 1 scene unit = 5 m; buildings get a little vertical exaggeration so they read at campus scale
   scale: 0.2,
+  maxRadiusM: 2400,
   heightExag: 1.5,
   levelM: 3.2,
   origin: { lat: 5.6505, lon: -0.1870 },
@@ -127,6 +128,10 @@ const OSMGeo = {
       el.members.filter(m => m.role === "outer").forEach(m => fromGeom(m.geometry));
     }
     return out;
+  },
+
+  near(x, z) {
+    return Math.hypot(x, z) <= UG_OSM.maxRadiusM * UG_OSM.scale;
   },
 
   centroid(ring) {
@@ -298,6 +303,8 @@ const RealLegon = {
       const hM = OSMGeo.buildingHeightM(t);
       OSMGeo.rings(el).forEach(ring => {
         if (ring.length < 3 || OSMGeo.area(ring) < 0.4) return;
+        const c0 = OSMGeo.centroid(ring);
+        if (!OSMGeo.near(c0[0], c0[1])) return;
         const isLandmark = !!(t.name && UG_OSM.landmarks.some(l => l.re.test(t.name)));
         const geo = new THREE.ExtrudeGeometry(OSMGeo.shape(ring), {
           depth: hM * H, bevelEnabled: false, UVGenerator: THREE.ExtrudeGeometry.WorldUVGenerator
@@ -337,6 +344,8 @@ const RealLegon = {
         if (t.building || !kind.test(t)) return;
         OSMGeo.rings(el).forEach(ring => {
           if (ring.length < 3) return;
+          const ca = OSMGeo.centroid(ring);
+          if (!OSMGeo.near(ca[0], ca[1])) return;
           const g = new THREE.ShapeGeometry(OSMGeo.shape(ring));
           g.rotateX(-Math.PI / 2);
           g.translate(0, kind.y, 0);
@@ -364,7 +373,7 @@ const RealLegon = {
       for (let i = 0; i < pts.length - 1; i++) {
         const [x1, z1] = pts[i], [x2, z2] = pts[i + 1];
         const dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz);
-        if (len < 1e-4) continue;
+        if (len < 1e-4 || !OSMGeo.near(x1, z1) || !OSMGeo.near(x2, z2)) continue;
         const nx = -dz / len * w, nz = dx / len * w;
         roadPos.push(
           x1 + nx, y, z1 + nz, x2 + nx, y, z2 + nz, x2 - nx, y, z2 - nz,
@@ -392,7 +401,11 @@ const RealLegon = {
     }
 
     // --- Trees (OSM tree nodes) as snowy pines, one instanced draw call
-    const trees = els.filter(e => e.type === "node" && e.tags && e.tags.natural === "tree").slice(0, 4000);
+    const trees = els.filter(e => {
+      if (e.type !== "node" || !e.tags || e.tags.natural !== "tree") return false;
+      const [x, z] = OSMGeo.project(e.lat, e.lon);
+      return OSMGeo.near(x, z);
+    }).slice(0, 4000);
     if (trees.length) {
       const coneGeo = new THREE.ConeGeometry(0.7, 2.2, 6);
       coneGeo.translate(0, 1.5, 0);
@@ -422,10 +435,11 @@ const RealLegon = {
 
     // --- Landmarks: pick the largest named building per landmark
     UG_OSM.landmarks.forEach(l => {
-      const hits = named.filter(n => l.re.test(n.name)).sort((a, b) => b.area - a.area);
+      const isAnnex = n => /annex|extension|block\s+[a-z]\b/i.test(n.name) ? 1 : 0;
+      const hits = named.filter(n => l.re.test(n.name)).sort((a, b) => isAnnex(a) - isAnnex(b) || b.area - a.area);
       let hit = hits[0];
       if (!hit && l.key === "archway") {
-        const gate = els.find(e => e.type === "node" && e.tags && e.tags.barrier === "gate" && e.tags.name && l.re.test(e.tags.name));
+        const gate = els.find(e => e.type === "node" && e.tags && e.tags.barrier === "gate" && e.tags.name && l.re.test(e.tags.name) && OSMGeo.near(...OSMGeo.project(e.lat, e.lon)));
         if (gate) { const [x, z] = OSMGeo.project(gate.lat, gate.lon); hit = { x, z, h: 0, name: gate.tags.name }; }
       }
       if (!hit) return;
