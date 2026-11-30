@@ -6,7 +6,9 @@ A snowy, interactive 3D Christmas version of the University of Ghana, Legon camp
 > The original repository has no licence, so all rights stay with its author. Get the author's permission before publishing this version publicly.
 
 ## What's UG-specific
-All University of Ghana changes live in **`ug-campus.js`**, which extends the original engine (`city3d.js`, unchanged):
+The **Christmas village uses the original look** (Gothic cathedral, alpine clock tower, crimson archway) with an English interface. The UG-themed village below is still in **`ug-campus.js`**. To switch it back on, set `UG_VILLAGE_THEME = true` at the top of that file. The original engine (`city3d.js`) is unchanged.
+
+UG-themed village (off by default):
 
 - **Balme Library** replaces the Gothic cathedral: white walls, terracotta tiered roofs and a central clock tower.
 - **The Great Hall** sits on a snowy Legon Hill behind Akuafo Hall, with a colonnade and a slender clock tower.

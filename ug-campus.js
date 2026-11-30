@@ -21,6 +21,12 @@ const UG = {
 };
 
 // Zones: centre (x, z), radius for the HUD, and label styling.
+// Christmas village style:
+//   false = the original Christmas Village look (Gothic cathedral, alpine clock tower, crimson arch)
+//   true  = UG landmarks in the village (Balme Library, Great Hall on Legon Hill, Legon Main Gate, hall labels)
+// Real Legon mode is unaffected either way.
+const UG_VILLAGE_THEME = false;
+
 const UG_HALLS = [
   { key: "icelake",     name: "Legon Hall",                tag: "The Premier Hall",     x: -54, z: 0,   r: 22, icon: "🏛" },
   { key: "fairground",  name: "Commonwealth Hall",         tag: "Vandal City",          x: 54,  z: 0,   r: 22, icon: "🦁", color: "#9b1c24" },
@@ -146,7 +152,8 @@ const UGTex = {
 
 // The engine builds the arch sign through TextureForge.createWelcomeSign, so
 // route it to the UG version (also used by the "Edit gate sign" modal).
-TextureForge.createWelcomeSign = (text) => UGTex.welcomeSign(text);
+const _originalWelcomeSign = TextureForge.createWelcomeSign.bind(TextureForge);
+TextureForge.createWelcomeSign = (text) => (UG_VILLAGE_THEME ? UGTex.welcomeSign(text) : _originalWelcomeSign(text));
 
 // --------------------------------------------------------------------------
 // Christmas at Legon
@@ -196,6 +203,7 @@ class LegonChristmas3D extends ChristmasCity3D {
   // 1. BALME LIBRARY (replaces the Gothic cathedral, same plot)
   // ------------------------------------------------------------------------
   buildGothicCathedral() {
+    if (!UG_VILLAGE_THEME) return super.buildGothicCathedral();
     const grp = new THREE.Group();
     const angle = -28 * (Math.PI / 180);
     const radius = 25.6;
@@ -294,6 +302,7 @@ class LegonChristmas3D extends ChristmasCity3D {
   // 2. Re-skin the old alpine clock tower as a white campus tower
   // ------------------------------------------------------------------------
   buildClockTower() {
+    if (!UG_VILLAGE_THEME) return super.buildClockTower();
     const swap = { stone: this.mat.stone, stoneLight: this.mat.stoneLight };
     this.mat.stone = this.mat.plaster;
     this.mat.stoneLight = this.mat.plasterShade;
@@ -306,6 +315,11 @@ class LegonChristmas3D extends ChristmasCity3D {
   // 3. LEGON MAIN GATE (recolours the welcome arch + adds plaques)
   // ------------------------------------------------------------------------
   buildEntranceBoulevardAndArchway() {
+    if (!UG_VILLAGE_THEME) {
+      super.buildEntranceBoulevardAndArchway();
+      this.setArchwayText("MERRY CHRISTMAS");
+      return;
+    }
     const before = new Set(this.cityGroup.children);
     super.buildEntranceBoulevardAndArchway();
     const arch = this.cityGroup.children.find(
@@ -337,6 +351,7 @@ class LegonChristmas3D extends ChristmasCity3D {
   // 4. LEGON HILL + GREAT HALL (behind the northern village)
   // ------------------------------------------------------------------------
   buildMountainsAndPineHills() {
+    if (!UG_VILLAGE_THEME) return super.buildMountainsAndPineHills();
     const before = new Set(this.cityGroup.children);
     super.buildMountainsAndPineHills();
     // Clear any random peaks that landed on the Legon Hill site
@@ -437,6 +452,7 @@ class LegonChristmas3D extends ChristmasCity3D {
   // ------------------------------------------------------------------------
   buildCity() {
     super.buildCity();
+    if (!UG_VILLAGE_THEME) return;
     const beamGeo = new THREE.CylinderGeometry(0.35, 0.9, 1, 16, 1, true);
     UG_HALLS.forEach(hall => {
       const tex = UGTex.hallLabel(hall);
@@ -477,6 +493,22 @@ class LegonChristmas3D extends ChristmasCity3D {
   // ------------------------------------------------------------------------
   getCurrentZoneName() {
     const p = this.camera.position;
+    if (!UG_VILLAGE_THEME) {
+      if (p.y > 58) return "🦅 Bird's-eye: the whole valley";
+      if (Math.hypot(p.x + 42, p.z + 42) < 20) return "🏰 Crystal Ice Castle";
+      if (Math.hypot(p.x - 42, p.z + 42) < 21) return "⛷ Ski Slope & Chairlift";
+      if (Math.hypot(p.x + 40, p.z - 40) < 20) return "🦌 Windmill & Reindeer Ranch";
+      if (Math.hypot(p.x - 40, p.z - 40) < 20) return "🎠 Gingerbread Village & Carousel";
+      if (Math.hypot(p.x + 54, p.z) < 22) return "⛸ Ice Lake Village & Bridge";
+      if (Math.hypot(p.x - 54, p.z) < 22) return "🎡 Fairground & Ferris Wheel";
+      if (Math.hypot(p.x, p.z + 54) < 22) return "🚂 Santa's Workshop & Station";
+      if (Math.abs(p.x) < 15 && p.z > 34) return "⛩ Christmas Archway Street";
+      if (Math.hypot(p.x - 21.8, p.z + 11.6) < 11) return "⛪ Gothic Cathedral";
+      if (Math.hypot(p.x + 21.0, p.z + 11.2) < 9) return "🕰 Old Clock Tower";
+      if (Math.hypot(p.x, p.z) < 15) return "🎄 Christmas Tree Square";
+      if (Math.hypot(p.x, p.z) < 37) return "🏘 Old Town";
+      return "🏔 Snowy Valley";
+    }
     if (p.y > 58) return "🦅 Bird's-eye: all of Legon";
     if (Math.hypot(p.x - GREAT_HALL_POS.x, p.z - GREAT_HALL_POS.z) < 22) return "🎓 The Great Hall · Legon Hill";
     for (const h of UG_HALLS) {
@@ -491,6 +523,11 @@ class LegonChristmas3D extends ChristmasCity3D {
   }
 
   flyToPreset(presetName) {
+    if (!UG_VILLAGE_THEME && !this.realMode) {
+      if (presetName === "balme") return super.flyToPreset("cathedral");
+      if (presetName === "greathall") return super.flyToPreset("overview");
+      return super.flyToPreset(presetName);
+    }
     const extra = {
       balme:     { pos: new THREE.Vector3(4.0, 8.0, 5.0),    target: new THREE.Vector3(22.6, 5.0, -12.0) },
       greathall: { pos: new THREE.Vector3(-13.0, 15.0, -63.0), target: new THREE.Vector3(2.0, 8.0, -88.0) }

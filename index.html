@@ -385,7 +385,7 @@
       <button class="g-btn" id="btn-daynight" title="Switch Real Legon between a sunny day and a snowy Christmas night" style="display:none">🌙 Night</button>
       <button class="g-btn" id="btn-real" title="Switch between the Christmas village and the real campus layout from OpenStreetMap">🗺 Real Legon</button>
       <div class="g-divider"></div>
-      <button class="g-btn" id="btn-open-wish" title="Change the text on the Main Gate banner">💌 Gate Banner</button>
+      <button class="g-btn" id="btn-open-wish" title="Change the text on the archway banner">💌 Arch Banner</button>
     </div>
 
     <!-- Subtle Navigation Hint -->
@@ -394,22 +394,22 @@
     <!-- Bottom Cinematic Camera & Control Dock -->
     <div class="glass-pill bottom-dock">
       <button class="g-btn god-btn" id="btn-freefly" title="Free-fly mode (F)">👁 Free-fly</button>
-      <button class="g-btn cam-preset" data-preset="godview" title="Top-down view of the whole campus (G)">🦅 Bird's-eye</button>
+      <button class="g-btn cam-preset" data-preset="godview" title="Top-down view (G)">🦅 Bird's-eye</button>
       <div class="g-divider"></div>
-      <button class="g-btn active cam-preset" data-preset="overview">🏔 Campus</button>
-      <button class="g-btn cam-preset" data-preset="archway">🚪 Main Gate</button>
-      <button class="g-btn cam-preset" data-preset="plaza">🎄 Tree Square</button>
-      <button class="g-btn cam-preset" data-preset="balme">📚 Balme Library</button>
-      <button class="g-btn cam-preset" data-preset="greathall">🎓 Great Hall</button>
+      <button class="g-btn active cam-preset" data-preset="overview" data-village="🏔 Valley" data-real="🏔 Campus">🏔 Valley</button>
+      <button class="g-btn cam-preset" data-preset="archway" data-village="⛩ Archway" data-real="🚪 Main Gate">⛩ Archway</button>
+      <button class="g-btn cam-preset" data-preset="plaza" data-village="🎄 Tree Square" data-real="🎄 Tree Square">🎄 Tree Square</button>
+      <button class="g-btn cam-preset" data-preset="balme" data-village="⛪ Cathedral" data-real="📚 Balme Library">⛪ Cathedral</button>
+      <button class="g-btn cam-preset" data-preset="greathall" data-village="" data-real="🎓 Great Hall">🎓 Great Hall</button>
       <div class="g-divider"></div>
-      <span class="dock-label">Halls</span>
-      <button class="g-btn cam-preset" data-preset="icelake">Legon</button>
-      <button class="g-btn cam-preset" data-preset="fairground">Commonwealth</button>
-      <button class="g-btn cam-preset" data-preset="workshop">Akuafo</button>
-      <button class="g-btn cam-preset" data-preset="icecastle">Volta</button>
-      <button class="g-btn cam-preset" data-preset="skislope">Mensah Sarbah</button>
-      <button class="g-btn cam-preset" data-preset="windmill">Jean Nelson Aka</button>
-      <button class="g-btn cam-preset" data-preset="gingerbread">E. F. Sey</button>
+      <span class="dock-label" id="dock-halls-label" style="display:none">Halls</span>
+      <button class="g-btn cam-preset" data-preset="icelake" data-village="⛸ Ice Lake" data-real="Legon">⛸ Ice Lake</button>
+      <button class="g-btn cam-preset" data-preset="fairground" data-village="🎡 Fairground" data-real="Commonwealth">🎡 Fairground</button>
+      <button class="g-btn cam-preset" data-preset="workshop" data-village="🚂 Santa's Workshop" data-real="Akuafo">🚂 Santa's Workshop</button>
+      <button class="g-btn cam-preset" data-preset="icecastle" data-village="🏰 Ice Castle" data-real="Volta">🏰 Ice Castle</button>
+      <button class="g-btn cam-preset" data-preset="skislope" data-village="⛷ Ski Slope" data-real="Mensah Sarbah">⛷ Ski Slope</button>
+      <button class="g-btn cam-preset" data-preset="windmill" data-village="🦌 Windmill" data-real="Jean Nelson Aka">🦌 Windmill</button>
+      <button class="g-btn cam-preset" data-preset="gingerbread" data-village="🎠 Gingerbread" data-real="E. F. Sey">🎠 Gingerbread</button>
       <div class="g-divider"></div>
       <button class="g-btn walk-btn cam-preset" data-preset="walkthrough" title="Cinematic fly-through of the campus">🚶 Tour</button>
 
@@ -425,12 +425,12 @@
   <!-- Edit Welcome Archway Signboard Modal -->
   <div class="modal-backdrop" id="wish-modal">
     <div class="modal-card">
-      <h3 class="modal-title">💌 Customise the Main Gate banner</h3>
-      <label style="font-size: 0.78rem; color: #94a3b8; display: block; margin-bottom: 8px;">Type the greeting shown on the gate:</label>
-      <input type="text" id="input-wish-title" class="modal-input" value="MERRY CHRISTMAS, LEGON" maxlength="36">
+      <h3 class="modal-title">💌 Customise the archway banner</h3>
+      <label style="font-size: 0.78rem; color: #94a3b8; display: block; margin-bottom: 8px;">Type the greeting shown on the archway:</label>
+      <input type="text" id="input-wish-title" class="modal-input" value="MERRY CHRISTMAS" maxlength="36">
       <div class="modal-footer">
         <button class="g-btn" id="btn-close-modal">Cancel</button>
-        <button class="g-btn walk-btn" id="btn-save-wish">Update gate</button>
+        <button class="g-btn walk-btn" id="btn-save-wish">Update archway</button>
       </div>
     </div>
   </div>
@@ -505,11 +505,22 @@
         photoCard.enabled = !photoCard.enabled;
         btnPhotos.classList.toggle("active", photoCard.enabled);
         if (!photoCard.enabled) photoCard.hide();
-        else photoCard.show(document.querySelector(".cam-preset.active")?.dataset.preset || "overview");
+        else if (cityApp.realMode) photoCard.show(document.querySelector(".cam-preset.active")?.dataset.preset || "overview");
       });
       window.photoCard = photoCard;
 
       // Real Legon: switch between the Christmas village and the OpenStreetMap campus
+      // Dock labels: village names in the Christmas village, campus/hall names in Real Legon
+      const applyDockLabels = real => {
+        document.querySelectorAll(".cam-preset[data-village]").forEach(b => {
+          const label = real ? b.dataset.real : b.dataset.village;
+          b.textContent = label;
+          b.style.display = label ? "" : "none";
+        });
+        document.getElementById("dock-halls-label").style.display = real ? "" : "none";
+        document.getElementById("btn-photos").style.display = real ? "" : "none";
+      };
+      applyDockLabels(false);
       const btnReal = document.getElementById("btn-real");
       const btnDayNight = document.getElementById("btn-daynight");
       btnDayNight.addEventListener("click", () => {
@@ -535,6 +546,8 @@
       btnReal.addEventListener("click", async () => {
         if (cityApp.realMode) {
           cityApp.exitRealMode();
+          applyDockLabels(false);
+          photoCard.hide();
           btnDayNight.style.display = "none";
           btnReal.classList.remove("active");
           btnReal.textContent = "🗺 Real Legon";
@@ -547,6 +560,7 @@
           btnReal.classList.add("active");
           btnReal.textContent = "🎄 Christmas village";
           btnDayNight.style.display = "";
+          applyDockLabels(true);
           btnDayNight.textContent = cityApp.realTime === "night" ? "☀️ Day" : "🌙 Night";
           osmAttrib.classList.add("open");
           const st = cityApp.osmStats;
@@ -563,7 +577,8 @@
         btn.addEventListener("click", () => {
           const preset = btn.dataset.preset;
           if (preset === "godview" || preset === "walkthrough") photoCard.hide();
-          else photoCard.show(preset);
+          else if (cityApp.realMode) photoCard.show(preset);
+          else photoCard.hide();
           presetBtns.forEach(b => b.classList.remove("active"));
           btn.classList.add("active");
           document.getElementById("btn-autorotate").classList.remove("active");
@@ -696,7 +711,7 @@
       document.getElementById("btn-open-wish").addEventListener("click", () => modal.classList.add("open"));
       document.getElementById("btn-close-modal").addEventListener("click", () => modal.classList.remove("open"));
       document.getElementById("btn-save-wish").addEventListener("click", () => {
-        cityApp.setArchwayText(inputTitle.value.trim() || "MERRY CHRISTMAS, LEGON");
+        cityApp.setArchwayText(inputTitle.value.trim() || "MERRY CHRISTMAS");
         modal.classList.remove("open");
       });
     });
