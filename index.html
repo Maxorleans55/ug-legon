@@ -508,6 +508,79 @@
     .santa-back { display: inline-flex; align-items: center; gap: 6px; }
     #god-zone { display: inline-flex; align-items: center; gap: 6px; }
     #god-zone .ico { color: #38bdf8; }
+
+    /* ---------- Legon AI Guide ---------- */
+    .guide-fab { position: fixed; z-index: 32; right: max(20px, env(safe-area-inset-right)); bottom: calc(86px + env(safe-area-inset-bottom));
+      display: inline-flex; align-items: center; gap: 8px; padding: 11px 16px; border-radius: 999px; cursor: pointer; font: inherit;
+      font-weight: 700; font-size: 0.86rem; color: #06132f; border: 0;
+      background: linear-gradient(135deg, #f7e08a, #c9a43a); box-shadow: 0 10px 28px rgba(201,164,58,0.35), 0 0 0 1px rgba(255,255,255,0.25) inset;
+      transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .guide-fab:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(201,164,58,0.45); }
+    .guide-fab .ico { width: 19px; height: 19px; }
+    .guide-fab.active { background: linear-gradient(135deg, #ffffff, #e2e8f0); }
+    .guide-panel { position: fixed; z-index: 55; right: max(20px, env(safe-area-inset-right)); bottom: calc(140px + env(safe-area-inset-bottom));
+      width: min(380px, calc(100vw - 24px)); height: min(540px, calc(100vh - 230px)); display: flex; flex-direction: column;
+      border-radius: 18px; overflow: hidden; color: #e2e8f0; background: rgba(6, 13, 30, 0.93);
+      border: 1px solid rgba(201,164,58,0.5); box-shadow: 0 24px 60px rgba(0,0,0,0.55); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      opacity: 0; transform: translateY(12px) scale(0.98); pointer-events: none; transition: all 0.28s cubic-bezier(.2,.8,.2,1); }
+    .guide-panel.open { opacity: 1; transform: none; pointer-events: auto; }
+    .gp-head { display: flex; align-items: center; gap: 10px; padding: 12px 12px 10px 14px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .gp-avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #06132f; background: linear-gradient(135deg, #f7e08a, #c9a43a); flex: none; }
+    .gp-avatar .ico { width: 19px; height: 19px; }
+    .gp-titles { flex: 1; min-width: 0; }
+    .gp-title { font-weight: 700; font-size: 0.92rem; color: #fff; }
+    .gp-sub { font-size: 0.7rem; color: #94a3b8; }
+    .gp-icon { background: transparent; border: 0; color: #cbd5e1; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; cursor: pointer; flex: none; }
+    .gp-icon:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .gp-icon .ico { width: 18px; height: 18px; }
+    .gp-log { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; scrollbar-width: thin; }
+    .gp-msg { max-width: 86%; padding: 9px 12px; border-radius: 14px; font-size: 0.84rem; line-height: 1.45; white-space: pre-wrap; }
+    .gp-msg.bot { align-self: flex-start; background: rgba(255,255,255,0.07); border-bottom-left-radius: 4px; }
+    .gp-msg.user { align-self: flex-end; background: linear-gradient(135deg, #1d3d8a, #0b1f4d); color: #fff; border-bottom-right-radius: 4px; }
+    .gp-msg.thinking { opacity: 0.6; font-style: italic; }
+    .gp-chips { display: flex; gap: 6px; padding: 0 12px 8px; overflow-x: auto; scrollbar-width: none; flex: none; }
+    .gp-chips::-webkit-scrollbar { display: none; }
+    .gp-chip { flex: none; font: inherit; font-size: 0.74rem; padding: 6px 11px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+      color: #f6e7a8; background: rgba(201,164,58,0.12); border: 1px solid rgba(201,164,58,0.45); }
+    .gp-chip:hover { background: rgba(201,164,58,0.24); }
+    .gp-form { display: flex; align-items: center; gap: 4px; padding: 8px 8px 10px 12px; border-top: 1px solid rgba(255,255,255,0.08); flex: none; }
+    .gp-input { flex: 1; min-width: 0; font: inherit; font-size: 0.88rem; color: #fff; background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 10px 12px; outline: none; }
+    .gp-input:focus { border-color: rgba(201,164,58,0.7); }
+    .gp-send { color: #06132f; background: linear-gradient(135deg, #f7e08a, #c9a43a); }
+    .gp-send:hover { color: #06132f; background: linear-gradient(135deg, #fff1b0, #d8b44a); }
+    .gp-mic.listening { color: #fff; background: #b91c1c; animation: gpPulse 1.2s ease-in-out infinite; }
+    @keyframes gpPulse { 50% { box-shadow: 0 0 0 6px rgba(185,28,28,0.25); } }
+    .guide-caption { position: fixed; z-index: 31; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); width: min(580px, calc(100vw - 24px));
+      transform: translate(-50%, 14px); opacity: 0; pointer-events: none; transition: all 0.35s cubic-bezier(.2,.8,.2,1);
+      padding: 14px 16px 12px; border-radius: 16px; background: rgba(6, 13, 30, 0.9); border: 1px solid rgba(201,164,58,0.5);
+      box-shadow: 0 18px 44px rgba(0,0,0,0.5); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); color: #e2e8f0; }
+    .guide-caption.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+    .gc-top { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+    .gc-step { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.1em; color: #c9a43a; flex: none; }
+    .gc-title { font-weight: 700; font-size: 1rem; color: #fff; }
+    .gc-text { font-size: 0.85rem; line-height: 1.5; color: #cbd5e1; }
+    .gc-bar { height: 3px; border-radius: 3px; background: rgba(255,255,255,0.1); margin: 10px 0 8px; overflow: hidden; }
+    .gc-bar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #c9a43a, #f7e08a); }
+    .gc-ctrl { display: flex; gap: 6px; justify-content: center; }
+    .gc-btn { display: inline-flex; align-items: center; gap: 4px; font: inherit; font-size: 0.78rem; color: #e2e8f0; cursor: pointer;
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: 999px; padding: 7px 12px; }
+    .gc-btn:hover { background: rgba(255,255,255,0.14); }
+    .gc-btn .ico { width: 16px; height: 16px; }
+    body.guide-touring .hint-badge, body.guide-touring #santa-cta.show { opacity: 0; pointer-events: none; }
+    @media (max-width: 760px), (max-height: 500px) {
+      .guide-fab { top: calc(max(10px, env(safe-area-inset-top)) + 52px); bottom: auto; left: max(10px, env(safe-area-inset-left)); right: auto;
+        padding: 9px; border-radius: 50%; }
+      .guide-fab .lbl { display: none; }
+      .guide-panel { left: 8px; right: 8px; width: auto; bottom: calc(64px + env(safe-area-inset-bottom)); height: min(62vh, 520px); }
+      .guide-caption { bottom: calc(64px + env(safe-area-inset-bottom)); padding: 12px 12px 10px; }
+      .gc-text { font-size: 0.8rem; max-height: 7.5em; overflow-y: auto; }
+      body.guide-touring .ug-photo-card { display: none; }
+    }
+    @media (max-height: 500px) {
+      .guide-panel { height: calc(100vh - 90px); bottom: 8px; top: auto; }
+      .gc-text { max-height: 3em; }
+    }
   </style>
 </head>
 <body>
@@ -656,6 +729,7 @@
   <script defer src="ug-osm.js"></script>
   <script defer src="ug-santa.js"></script>
   <script defer src="ug-icons.js"></script>
+  <script defer src="ug-guide.js"></script>
   <script defer src="ug-responsive.js"></script>
   <script defer src="ug-install.js"></script>
 
@@ -732,6 +806,7 @@
       UGResponsive.init(cityApp);
       UGInstall.init();
       UGIcons.decorateStatic(cityApp);
+      UGGuide.init(cityApp);
       santaCta.addEventListener("click", () => UGSanta.open());
 
       // Dock labels: village names in the Christmas village, campus/hall names in Real Legon
