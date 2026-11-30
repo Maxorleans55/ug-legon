@@ -730,6 +730,7 @@
   <script defer src="ug-santa.js"></script>
   <script defer src="ug-icons.js"></script>
   <script defer src="ug-guide.js"></script>
+  <script defer src="ug-game.js"></script>
   <script defer src="ug-responsive.js"></script>
   <script defer src="ug-install.js"></script>
 
@@ -807,6 +808,7 @@
       UGInstall.init();
       UGIcons.decorateStatic(cityApp);
       UGGuide.init(cityApp);
+      UGGame.init(cityApp);
       santaCta.addEventListener("click", () => UGSanta.open());
 
       // Dock labels: village names in the Christmas village, campus/hall names in Real Legon

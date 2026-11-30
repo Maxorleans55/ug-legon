@@ -311,6 +311,10 @@ const UGGuide = {
     if (has("day", "daytime", "sunny", "daylight")) return this.setTime("day");
     if (has("firework", "fireworks")) { this.click("btn-fireworks"); return this.say("Fireworks over the valley!"); }
     if (has("music", "song", "songs", "carol", "carols")) { this.click("btn-audio"); return this.say("Toggling the music."); }
+    if (has("play", "game", "gift hunt", "play a game", "lets play", "let's play") && window.UGGame) {
+      this.say("Opening Gift Hunt. Find every gift before the time runs out!");
+      return setTimeout(() => { this.toggle(false); UGGame.menu(); }, 700);
+    }
     if (has("snow", "snowfall")) { this.click("btn-snow"); return this.say("Toggling the snowfall."); }
     if (has("bird's eye", "birds eye", "top view", "from above", "overhead")) { this.fly("godview"); return this.say("Here's the view from above."); }
     if (has("free fly", "fly myself", "free mode")) {

@@ -95,6 +95,7 @@ const UGResponsive = {
     const App = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
     if (!App || !App.addListener) return;
     App.addListener("backButton", () => {
+      if (window.UGGame && UGGame.onBack()) return;
       const modal = document.getElementById("wish-modal");
       if (window.UGSanta && UGSanta.isOpen) return UGSanta.close();
       if (modal && modal.classList.contains("open")) return modal.classList.remove("open");
