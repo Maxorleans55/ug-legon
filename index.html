@@ -335,6 +335,22 @@
     .ugp-prev { left: 8px; } .ugp-next { right: 8px; }
     .ugp-credit { padding: 7px 12px 9px; font-size: 0.66rem; color: #94a3b8; line-height: 1.45; }
     @media (max-width: 640px) { .ug-photo-card { top: auto; bottom: 86px; right: 10px; width: 230px; } }
+
+    /* Real Legon (OpenStreetMap) mode */
+    .osm-overlay { position: fixed; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center;
+      background: rgba(2, 4, 10, 0.55); backdrop-filter: blur(4px); }
+    .osm-overlay.open { display: flex; }
+    .osm-overlay-card { padding: 18px 24px; border-radius: 14px; background: rgba(8,13,24,0.9); border: 1px solid rgba(201,164,58,0.6);
+      font-size: 0.88rem; color: #f1f5f9; display: flex; align-items: center; gap: 12px; max-width: 90vw; }
+    .osm-spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.2); border-top-color: #c9a43a; animation: osmspin 0.8s linear infinite; }
+    @keyframes osmspin { to { transform: rotate(360deg); } }
+    .osm-attrib { position: fixed; left: 20px; bottom: 76px; z-index: 25; display: none; font-size: 0.68rem; color: #cbd5e1;
+      background: rgba(8,13,24,0.7); padding: 4px 10px; border-radius: 999px; }
+    .osm-attrib a { color: #f5e663; }
+    .osm-attrib.open { display: block; }
+    .ug-toast { position: fixed; left: 50%; top: 22px; transform: translateX(-50%); z-index: 45; padding: 8px 16px; border-radius: 999px;
+      background: rgba(8,13,24,0.92); border: 1px solid rgba(201,164,58,0.6); font-size: 0.8rem; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+    .ug-toast.show { opacity: 1; }
   </style>
 </head>
 <body>
@@ -365,6 +381,8 @@
       </button>
       <div class="g-divider"></div>
       <button class="g-btn" id="btn-fireworks" title="Launch a fireworks salvo">🎆 Fireworks</button>
+      <div class="g-divider"></div>
+      <button class="g-btn" id="btn-real" title="Switch between the Christmas village and the real campus layout from OpenStreetMap">🗺 Real Legon</button>
       <div class="g-divider"></div>
       <button class="g-btn" id="btn-open-wish" title="Change the text on the Main Gate banner">💌 Gate Banner</button>
     </div>
@@ -416,6 +434,10 @@
     </div>
   </div>
 
+  <div class="osm-overlay" id="osm-overlay"><div class="osm-overlay-card"><span class="osm-spinner"></span><span id="osm-status">Loading…</span></div></div>
+  <div class="osm-attrib" id="osm-attrib">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL)</div>
+  <div class="ug-toast" id="ug-toast"></div>
+
   <audio id="bgMusic" src="music.mp3" loop autoplay preload="auto"></audio>
 
   <script src="three.min.js"></script>
@@ -423,6 +445,7 @@
   <script src="city3d.js"></script>
   <script src="ug-campus.js"></script>
   <script src="ug-photos.js"></script>
+  <script src="ug-osm.js"></script>
 
   <script>
     document.addEventListener("DOMContentLoaded", () => {
@@ -483,6 +506,47 @@
         else photoCard.show(document.querySelector(".cam-preset.active")?.dataset.preset || "overview");
       });
       window.photoCard = photoCard;
+
+      // Real Legon: switch between the Christmas village and the OpenStreetMap campus
+      const btnReal = document.getElementById("btn-real");
+      const osmOverlay = document.getElementById("osm-overlay");
+      const osmStatus = document.getElementById("osm-status");
+      const osmAttrib = document.getElementById("osm-attrib");
+      const toastEl = document.getElementById("ug-toast");
+      let toastTimer = null;
+      const toast = msg => {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3200);
+      };
+      cityApp.onOsmMissing = key => {
+        const btn = document.querySelector(`[data-preset="${key}"]`);
+        toast(`${btn ? btn.textContent.trim() : "That place"} isn't named in the OpenStreetMap data yet`);
+      };
+      btnReal.addEventListener("click", async () => {
+        if (cityApp.realMode) {
+          cityApp.exitRealMode();
+          btnReal.classList.remove("active");
+          btnReal.textContent = "🗺 Real Legon";
+          osmAttrib.classList.remove("open");
+          return;
+        }
+        osmOverlay.classList.add("open");
+        try {
+          await cityApp.enterRealMode(msg => { osmStatus.textContent = msg; });
+          btnReal.classList.add("active");
+          btnReal.textContent = "🎄 Christmas village";
+          osmAttrib.classList.add("open");
+          const st = cityApp.osmStats;
+          if (st) toast(`Real Legon: ${st.buildings} buildings from OpenStreetMap`);
+        } catch (e) {
+          console.error(e);
+          toast("Couldn't load the OpenStreetMap data. Check your connection and try again.");
+        } finally {
+          osmOverlay.classList.remove("open");
+        }
+      });
 
       presetBtns.forEach(btn => {
         btn.addEventListener("click", () => {

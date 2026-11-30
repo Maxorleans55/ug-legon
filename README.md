@@ -25,7 +25,14 @@ All University of Ghana changes live in **`ug-campus.js`**, which extends the or
 
 - **📷 Real campus photos**: when you fly to a landmark or hall, a card shows real photos of that place from Wikimedia Commons, with the photographer and licence pulled live from Commons. Turn it on or off with the **📷 Photos** button. Photos are set in **`ug-photos.js`** (`UG_PHOTOS`).
 
+- **🗺 Real Legon**: switches from the Christmas village to the **real campus layout** built from OpenStreetMap. Every mapped building is extruded in 3D with lit windows and snowy roofs, along with the real roads, street lights, parks, pitches and trees. Labels show Balme Library, the Great Hall and the halls, and the dock buttons fly to their real positions. The code is in **`ug-osm.js`**.
+
 The interface is in English. Use the **💌 Gate Banner** button to change the gate text.
+
+## Map data
+Real Legon uses map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License (ODbL). On every deploy (and weekly), `tools/fetch-osm.sh` downloads the campus from the Overpass API into `ug-osm.json`. If that file is missing, the app downloads the data live in the browser.
+
+If a building or hall isn't labelled, its name is missing in OpenStreetMap. You can add it at [openstreetmap.org](https://www.openstreetmap.org) and it'll show up after the next deploy.
 
 ## Photo credits
 All real photos are freely licensed files from [Wikimedia Commons, Category: University of Ghana](https://commons.wikimedia.org/wiki/Category:University_of_Ghana). They aren't stored in this repo; they load directly from Commons, and each card shows the photographer, licence and a link to the file page. Commonwealth, Volta, Mensah Sarbah, Jean Nelson Aka and E. F. Sey halls have no open-licence photos on Commons yet. Upload your own there and add the file name to `UG_PHOTOS`.

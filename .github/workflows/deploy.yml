@@ -4,6 +4,8 @@ on:
   push:
     branches: ["main"]
   workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 1"   # weekly refresh of the OpenStreetMap data
 
 permissions:
   contents: read
@@ -23,6 +25,10 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Download real campus map data (OpenStreetMap)
+        run: bash tools/fetch-osm.sh
+        continue-on-error: true
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
