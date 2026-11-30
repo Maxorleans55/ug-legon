@@ -36,6 +36,18 @@ jobs:
         continue-on-error: true
         timeout-minutes: 4
 
+      - name: Set up Node.js (for Santa's Village)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build Santa's Village (Puppo/santa-is-coming, MIT)
+        run: bash tools/build-santa.sh
+        env:
+          SANTA_BASE_PATH: /${{ github.event.repository.name }}/santa/
+        continue-on-error: true
+        timeout-minutes: 10
+
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
 

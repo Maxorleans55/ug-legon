@@ -31,6 +31,13 @@ UG-themed village (off by default):
 
 The interface is in English. Use the **💌 Gate Banner** button to change the gate text.
 
+## 🎅 Santa's Village
+The **🎅 Santa's Village** button, or flying to **Santa's Workshop** and clicking **Enter Santa's Village**, opens [**Santa Is Coming**](https://github.com/Puppo/santa-is-coming) by **Luca Del Puppo** (MIT licence). It's an interactive 3D Santa's Village with camera tours, a sleigh test flight, animated reindeer and elves, and a Christmas jukebox. While it's open, the Christmas Village pauses its rendering and music; **← Back** returns you to the village.
+
+- It is **built at deploy time** by `tools/build-santa.sh` (pinned to a tested commit) into `santa/`, so it's served at `<your site>/santa/`. `santa/` is git-ignored; nothing needs committing.
+- If that build ever fails, the portal opens the author's live site instead.
+- Its assets (Poly Haven, Kenney, Quaternius, Wikimedia Commons music) are CC0, public domain or Creative Commons. Their credits ship with the build at `santa/CREDITS.md` and are linked from the portal bar.
+
 ## Open data & assets used in Real Legon
 | What | Source | Licence |
 |---|---|---|

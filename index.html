@@ -351,6 +351,25 @@
     .ug-toast { position: fixed; left: 50%; top: 22px; transform: translateX(-50%); z-index: 45; padding: 8px 16px; border-radius: 999px;
       background: rgba(8,13,24,0.92); border: 1px solid rgba(201,164,58,0.6); font-size: 0.8rem; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
     .ug-toast.show { opacity: 1; }
+
+    /* Santa's Village portal (Puppo/santa-is-coming) */
+    .santa-portal { position: fixed; inset: 0; z-index: 60; display: none; flex-direction: column; background: #02040a; }
+    .santa-portal.open { display: flex; }
+    .santa-bar { display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: rgba(8,13,24,0.95);
+      border-bottom: 1px solid rgba(201,164,58,0.45); flex-wrap: wrap; }
+    .santa-bar .g-btn { border: 1px solid rgba(255,255,255,0.18); }
+    .santa-title { font-weight: 700; font-size: 0.9rem; color: #f8fafc; }
+    .santa-credit { margin-left: auto; font-size: 0.68rem; color: #94a3b8; }
+    .santa-credit a { color: #f5e663; }
+    .santa-frame { flex: 1; width: 100%; border: 0; opacity: 0; transition: opacity 0.4s; }
+    .santa-portal.loaded .santa-frame { opacity: 1; }
+    .santa-loading { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #e2e8f0; font-size: 0.9rem; }
+    .santa-portal.loaded .santa-loading { display: none; }
+    .santa-cta { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%) translateY(10px); z-index: 28; opacity: 0;
+      pointer-events: none; transition: all 0.35s ease; padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 0.9rem;
+      border: 1px solid rgba(255,214,110,0.8); color: #fff7d6; cursor: pointer;
+      background: linear-gradient(135deg, rgba(160,20,36,0.95), rgba(110,12,24,0.95)); box-shadow: 0 10px 30px rgba(160,20,36,0.45); }
+    .santa-cta.show { opacity: 1; pointer-events: auto; transform: translateX(-50%); }
   </style>
 </head>
 <body>
@@ -383,6 +402,8 @@
       <button class="g-btn" id="btn-fireworks" title="Launch a fireworks salvo">🎆 Fireworks</button>
       <div class="g-divider"></div>
       <button class="g-btn" id="btn-daynight" title="Switch Real Legon between a sunny day and a snowy Christmas night" style="display:none">🌙 Night</button>
+      <button class="g-btn" id="btn-santa" title="Visit Santa's Village (Santa Is Coming by Luca Del Puppo)">🎅 Santa's Village</button>
+      <div class="g-divider"></div>
       <button class="g-btn" id="btn-real" title="Switch between the Christmas village and the real campus layout from OpenStreetMap">🗺 Real Legon</button>
       <div class="g-divider"></div>
       <button class="g-btn" id="btn-open-wish" title="Change the text on the archway banner">💌 Arch Banner</button>
@@ -438,6 +459,7 @@
   <div class="osm-overlay" id="osm-overlay"><div class="osm-overlay-card"><span class="osm-spinner"></span><span id="osm-status">Loading…</span></div></div>
   <div class="osm-attrib" id="osm-attrib">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL) · Terrain: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a> · Cars: <a href="https://kenney.nl" target="_blank" rel="noopener">Kenney</a> (CC0)</div>
   <div class="ug-toast" id="ug-toast"></div>
+  <button class="santa-cta" id="santa-cta">🎅 Enter Santa's Village →</button>
 
   <audio id="bgMusic" src="music.mp3" loop autoplay preload="auto"></audio>
 
@@ -448,6 +470,7 @@
   <script src="ug-photos.js"></script>
   <script src="vendor/GLTFLoader.js"></script>
   <script src="ug-osm.js"></script>
+  <script src="ug-santa.js"></script>
 
   <script>
     document.addEventListener("DOMContentLoaded", () => {
@@ -510,6 +533,15 @@
       window.photoCard = photoCard;
 
       // Real Legon: switch between the Christmas village and the OpenStreetMap campus
+      // Santa's Village portal
+      const santaCta = document.getElementById("santa-cta");
+      UGSanta.init(cityApp, {
+        audioEl: document.getElementById("bgMusic"),
+        onOpen: () => { photoCard.hide(); santaCta.classList.remove("show"); }
+      });
+      document.getElementById("btn-santa").addEventListener("click", () => UGSanta.open());
+      santaCta.addEventListener("click", () => UGSanta.open());
+
       // Dock labels: village names in the Christmas village, campus/hall names in Real Legon
       const applyDockLabels = real => {
         document.querySelectorAll(".cam-preset[data-village]").forEach(b => {
@@ -546,6 +578,7 @@
       btnReal.addEventListener("click", async () => {
         if (cityApp.realMode) {
           cityApp.exitRealMode();
+          santaCta.classList.remove("show");
           applyDockLabels(false);
           photoCard.hide();
           btnDayNight.style.display = "none";
@@ -576,6 +609,7 @@
       presetBtns.forEach(btn => {
         btn.addEventListener("click", () => {
           const preset = btn.dataset.preset;
+          santaCta.classList.toggle("show", preset === "workshop" && !cityApp.realMode);
           if (preset === "godview" || preset === "walkthrough") photoCard.hide();
           else if (cityApp.realMode) photoCard.show(preset);
           else photoCard.hide();

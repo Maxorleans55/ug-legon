@@ -3,3 +3,6 @@
 SaveInta.com_*.mp4
 .DS_Store
 Thumbs.db
+
+# Built at deploy time by tools/build-santa.sh
+santa/
