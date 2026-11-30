@@ -20,7 +20,12 @@ out geom;`,
   bboxQuery: `[out:json][timeout:120][bbox:5.6370,-0.2010,5.6620,-0.1780];
 (way["building"];relation["building"];way["highway"];way["leisure"];way["landuse"];way["natural"];way["amenity"="parking"];node["natural"="tree"];node["barrier"="gate"];);
 out geom;`,
-  endpoints: ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"],
+  endpoints: [
+    "https://overpass-api.de/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter"
+  ],
   cacheKey: "ug-osm-cache-v1",
 
   // 1 scene unit = 5 m; buildings get a little vertical exaggeration so they read at campus scale

@@ -5,7 +5,12 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-ENDPOINTS=("https://overpass-api.de/api/interpreter" "https://overpass.kumi.systems/api/interpreter")
+ENDPOINTS=(
+  "https://overpass-api.de/api/interpreter"
+  "https://overpass.private.coffee/api/interpreter"
+  "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
+  "https://overpass.kumi.systems/api/interpreter"
+)
 
 AREA_QUERY='[out:json][timeout:120];
 (way["amenity"="university"]["name"~"University of Ghana",i];relation["amenity"="university"]["name"~"University of Ghana",i];)->.uni;
@@ -28,13 +33,13 @@ except Exception: print(0)' "$1"
 run_query() {
   local query="$1" out="$2"
   for ep in "${ENDPOINTS[@]}"; do
-    for attempt in 1 2 3; do
+    for attempt in 1 2; do
       echo "Overpass: $ep (attempt $attempt)"
-      if curl -sS --fail --max-time 180 -H "User-Agent: ug-legon-christmas-3d (GitHub Actions)" \
+      if curl -sS --fail --ipv4 --connect-timeout 15 --max-time 100 -H "User-Agent: ug-legon-christmas-3d (GitHub Actions)" \
            --data-urlencode "data=$query" "$ep" -o "$out"; then
         return 0
       fi
-      sleep $((attempt * 10))
+      sleep 5
     done
   done
   return 1

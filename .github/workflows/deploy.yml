@@ -29,6 +29,7 @@ jobs:
       - name: Download real campus map data (OpenStreetMap)
         run: bash tools/fetch-osm.sh
         continue-on-error: true
+        timeout-minutes: 8
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
