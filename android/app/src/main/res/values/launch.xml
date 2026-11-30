@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Launch screen colour: matches the animated logo intro, so the app opens on a plain dark screen -->
+    <color name="launch_background">#02040A</color>
+</resources>

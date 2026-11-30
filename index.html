@@ -21,7 +21,9 @@
   <meta name="apple-mobile-web-app-title" content="Legon Xmas">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Load the web font without delaying the first frame (the logo intro paints immediately) -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"></noscript>
   <style>
     * { box-sizing: border-box; }
     body, html {
@@ -626,16 +628,16 @@
 
   <audio id="bgMusic" src="music.mp3" loop autoplay preload="auto"></audio>
 
-  <script src="three.min.js"></script>
-  <script src="OrbitControls.js"></script>
-  <script src="city3d.js"></script>
-  <script src="ug-campus.js"></script>
-  <script src="ug-photos.js"></script>
-  <script src="vendor/GLTFLoader.js"></script>
-  <script src="ug-osm.js"></script>
-  <script src="ug-santa.js"></script>
-  <script src="ug-responsive.js"></script>
-  <script src="ug-install.js"></script>
+  <script defer src="three.min.js"></script>
+  <script defer src="OrbitControls.js"></script>
+  <script defer src="city3d.js"></script>
+  <script defer src="ug-campus.js"></script>
+  <script defer src="ug-photos.js"></script>
+  <script defer src="vendor/GLTFLoader.js"></script>
+  <script defer src="ug-osm.js"></script>
+  <script defer src="ug-santa.js"></script>
+  <script defer src="ug-responsive.js"></script>
+  <script defer src="ug-install.js"></script>
 
   <script>
     document.addEventListener("DOMContentLoaded", async () => {
