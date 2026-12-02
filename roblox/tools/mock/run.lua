@@ -71,10 +71,25 @@ local terrain = Instance.new("Terrain")
 terrain.Name = "Terrain"
 terrain.Parent = Workspace
 R.terrainOps = {}
-function Inst:FillCylinder(cf, h, r, mat) assert(getmetatable(cf) and h > 0 and r > 0 and mat) R.terrainOps.cyl = (R.terrainOps.cyl or 0) + 1 end
-function Inst:FillBall(c, r, mat) assert(c.X and r > 0 and mat) R.terrainOps.ball = (R.terrainOps.ball or 0) + 1 end
-function Inst:FillWedge(cf, size, mat) assert(cf.Position and size.X > 0 and mat) R.terrainOps.wedge = (R.terrainOps.wedge or 0) + 1 end
-function Inst:FillBlock(cf, size, mat) assert(cf.Position and size.X > 0 and mat) R.terrainOps.block = (R.terrainOps.block or 0) + 1 end
+-- terrain fills are counted, and kept (with their shapes) for the browser preview
+R.fills = {}
+local function mname(m) return (tostring(m):gsub("^Enum%.Material%.", "")) end
+local function keepFill(kind, cf, a, b, mat)
+	local rec = { kind = kind, mat = mname(mat) }
+	if typeof(cf) == "CFrame" then
+		rec.x, rec.y, rec.z = cf.p.X, cf.p.Y, cf.p.Z
+		rec.look = { -cf.b.X, -cf.b.Y, -cf.b.Z }
+	else
+		rec.x, rec.y, rec.z = cf.X, cf.Y, cf.Z
+	end
+	if type(a) == "number" then rec.a = a else rec.sx, rec.sy, rec.sz = a.X, a.Y, a.Z end
+	if type(b) == "number" then rec.b = b end
+	table.insert(R.fills, rec)
+end
+function Inst:FillCylinder(cf, h, r, mat) assert(getmetatable(cf) and h > 0 and r > 0 and mat) R.terrainOps.cyl = (R.terrainOps.cyl or 0) + 1 keepFill("cyl", cf, h, r, mat) end
+function Inst:FillBall(c, r, mat) assert(c.X and r > 0 and mat) R.terrainOps.ball = (R.terrainOps.ball or 0) + 1 keepFill("ball", c, r, nil, mat) end
+function Inst:FillWedge(cf, size, mat) assert(cf.Position and size.X > 0 and mat) R.terrainOps.wedge = (R.terrainOps.wedge or 0) + 1 keepFill("wedge", cf, size, nil, mat) end
+function Inst:FillBlock(cf, size, mat) assert(cf.Position and size.X > 0 and mat) R.terrainOps.block = (R.terrainOps.block or 0) + 1 keepFill("block", cf, size, nil, mat) end
 function Inst:SetMaterialColor() end
 R.voxels = 0
 function Inst:WriteVoxels(region, res, mats, occ)
@@ -260,6 +275,21 @@ local nv, nl = countParts(village), countParts(legon)
 print(string.format("       village parts %d, Legon parts %d, voxels written %d", nv, nl, R.voxels))
 for k, v in pairs(R.terrainOps) do print("       terrain " .. k .. " x" .. v) end
 check(nv > 800 and nv < 8000, "village part count is reasonable")
+local EXPORT = os.getenv("GH_EXPORT")
+local Export = EXPORT and dofile(SRC .. "/../tools/mock/export.lua")
+if EXPORT then
+	local vw = Export.world(village)
+	vw.fills = R.fills
+	Export.write(EXPORT .. "/village.json", vw)
+	local lw = Export.world(legon)
+	local D = require(GH.LegonData)
+	lw.terrain = { x0 = D.terrain.x0, z0 = D.terrain.z0, step = D.terrain.step, nx = D.terrain.nx, nz = D.terrain.nz, h = D.terrain.h }
+	lw.regions = D.regions
+	lw.origin = { Config.LEGON_ORIGIN.X, Config.LEGON_ORIGIN.Y, Config.LEGON_ORIGIN.Z }
+	lw.S = Config.S
+	lw.attribution = D.attribution
+	Export.write(EXPORT .. "/legon.json", lw)
+end
 check(nl > 1500 and nl < 30000, "Legon part count is reasonable")
 check(RS:FindFirstChild("GiftHuntRemotes") ~= nil, "remotes created")
 check(player:FindFirstChild("leaderstats") ~= nil, "leaderstats added for the player")
@@ -348,6 +378,17 @@ for level = 1, 8 do
 		end
 	end
 	check(okArea, string.format("level %d: pickups are inside the hunt area and outside buildings", level))
+	if EXPORT then
+		local lf = Workspace:FindFirstChild("GiftHuntLevel")
+		local out = { parts = {}, start = { root.Position.X, root.Position.Y, root.Position.Z } }
+		for _, p in ipairs(lf:GetDescendants()) do
+			if p:IsA("BasePart") and p.Transparency < 0.9 then out.parts[#out.parts + 1] = Export.part(p, 0) end
+		end
+		local name = Config.LevelName(def, Campus)
+		out.name, out.real, out.time = name, def.real or false, def.time
+		out.gifts, out.stars, out.clocks = def.gifts, def.stars, def.clocks
+		Export.write(EXPORT .. "/level" .. level .. ".json", out)
+	end
 	local guard = 0
 	while #pickupsLeft() > 0 and guard < 400 do
 		guard = guard + 1
