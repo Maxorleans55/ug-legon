@@ -1,4 +1,4 @@
-name: Update campus data for the Unity game
+name: Update campus data for the Unity and Roblox games
 
 # Downloads the real Legon map (OpenStreetMap) and terrain, converts them for Unity
 # and commits unity/Assets/GiftHunt/Resources/legon-campus.json.
@@ -42,11 +42,16 @@ jobs:
           python3 -m pip install --quiet pillow
           python3 tools/unity-campus-data.py ug-osm.json terrain unity/Assets/GiftHunt/Resources/legon-campus.json
 
+      - name: Convert for Roblox and rebuild the place file
+        run: |
+          python3 tools/roblox-campus-data.py unity/Assets/GiftHunt/Resources/legon-campus.json roblox/src/ReplicatedStorage/GiftHunt/LegonData.lua
+          python3 roblox/tools/build-place.py roblox/src roblox/GiftHunt.rbxlx
+
       - name: Commit the new data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add unity/Assets/GiftHunt/Resources/legon-campus.json
+          git add unity/Assets/GiftHunt/Resources/legon-campus.json roblox/src/ReplicatedStorage/GiftHunt/LegonData.lua roblox/GiftHunt.rbxlx
           if git diff --cached --quiet; then
             echo "Campus data unchanged"
           else

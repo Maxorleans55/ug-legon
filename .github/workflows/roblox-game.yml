@@ -1,0 +1,60 @@
+name: Roblox game (test and build the place file)
+
+# Lints the Luau, plays the whole game through against a small Roblox stand-in,
+# then rebuilds roblox/GiftHunt.rbxlx and commits it if it changed.
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "roblox/**"
+      - "tools/roblox-campus-data.py"
+      - ".github/workflows/roblox-game.yml"
+  pull_request:
+    paths:
+      - "roblox/**"
+      - "tools/roblox-campus-data.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Lua 5.1 and luacheck
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lua5.1 lua-check
+
+      - name: Lint
+        working-directory: roblox
+        run: luacheck src
+
+      - name: Play through the game (mock engine)
+        working-directory: roblox
+        run: lua5.1 tools/mock/run.lua src
+
+      - name: Build GiftHunt.rbxlx
+        run: python3 roblox/tools/build-place.py roblox/src roblox/GiftHunt.rbxlx
+
+      - name: Upload the place file
+        uses: actions/upload-artifact@v4
+        with:
+          name: GiftHunt-rbxlx
+          path: roblox/GiftHunt.rbxlx
+
+      - name: Commit the place file
+        if: github.event_name != 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add roblox/GiftHunt.rbxlx
+          if git diff --cached --quiet; then
+            echo "Place file unchanged"
+          else
+            git commit -m "Rebuild GiftHunt.rbxlx"
+            git push
+          fi
