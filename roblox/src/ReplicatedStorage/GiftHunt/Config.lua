@@ -48,6 +48,16 @@ Config.Sounds = {
 	music = "",
 }
 
+-- Optional VFX textures from the effekseer-vfx skill (roblox/assets/vfx). Upload the PNGs in Studio
+-- (View > Asset Manager > Bulk Import), right-click each image > Copy Asset ID, and paste the ids here,
+-- e.g. flash = "rbxassetid://1234567890". Left empty, the effects draw their shapes with GUI frames.
+Config.VfxTextures = {
+	flash = "", -- T_Flash.png: contact and release flashes
+	burst = "", -- T_MaskHitStar.png: the gift's jagged burst
+	glint = "", -- T_Flash.png again: twinkles and the star's raise glint
+	smoke = "", -- T_Smoke_2x2.png: dust, mist and firework smoke (a 2 x 2 flipbook)
+}
+
 -- Name shown for a level (real levels take their landmark's name)
 function Config.LevelName(level, campus)
 	if level.name then return level.name end

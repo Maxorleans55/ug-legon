@@ -298,7 +298,7 @@ local CLASS_IS = {
 	TextLabel = { "GuiObject" }, TextButton = { "GuiObject" }, Frame = { "GuiObject" }, ScrollingFrame = { "GuiObject" },
 	ImageLabel = { "GuiObject" },
 }
-local EVENTS = { Activated = true, Changed = true, OnServerEvent = true, OnClientEvent = true, CharacterAdded = true, PlayerAdded = true, Heartbeat = true, RenderStepped = true, InputBegan = true, Touched = true }
+local EVENTS = { StateChanged = true, Activated = true, Changed = true, OnServerEvent = true, OnClientEvent = true, CharacterAdded = true, PlayerAdded = true, Heartbeat = true, RenderStepped = true, InputBegan = true, Touched = true }
 
 local function newInstance(className)
 	local o = { ClassName = className, Name = className, _children = {}, _attrs = {}, _props = {} }
@@ -311,6 +311,7 @@ local function newInstance(className)
 		o._props.Anchored = false
 		o._props.Transparency = 0
 		o._props.PivotOffset = CFrame.new()
+		o._props.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
 	end
 	return setmetatable(o, Inst)
 end
@@ -436,6 +437,8 @@ function Inst:PivotTo(cf)
 	end
 end
 function Inst:Connect() end
+function Inst:IsClient() return true end
+function Inst:IsServer() return true end
 M.Instance = Inst
 
 _G.Instance = { new = function(className, parent)

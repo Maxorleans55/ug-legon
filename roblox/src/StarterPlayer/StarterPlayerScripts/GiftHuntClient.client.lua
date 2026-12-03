@@ -50,11 +50,18 @@ end
 
 -- character -------------------------------------------------------------------------------------
 local character, humanoid, rootPart
+local fallSpeed = 0
 local function bindCharacter(c)
 	character = c
 	humanoid = c:WaitForChild("Humanoid")
 	rootPart = c:WaitForChild("HumanoidRootPart")
 	humanoid.WalkSpeed = Config.Speed.walk
+	-- a puff of snow (or dust on the campus) when landing from a real jump or fall
+	humanoid.StateChanged:Connect(function(_, new)
+		if new == Enum.HumanoidStateType.Landed and fallSpeed < -24 and rootPart then
+			Fx.land(rootPart.Position - Vector3.new(0, humanoid.HipHeight + rootPart.Size.Y / 2, 0))
+		end
+	end)
 end
 if player.Character then task.spawn(bindCharacter, player.Character) end
 player.CharacterAdded:Connect(bindCharacter)
@@ -110,6 +117,7 @@ local function setWorld(real)
 	if snowPart then
 		snowPart.ParticleEmitter.Enabled = not real
 	end
+	Fx.real = real
 end
 
 do
@@ -331,7 +339,7 @@ local function makePickup(kind, pos, beamM)
 	local beam = Build.cyl(parent, pos, 0.35, beamH, color, Enum.Material.Neon, false)
 	beam.Transparency = 0.55
 	beam.CastShadow = false
-	local p = { kind = kind, pos = pos + Vector3.new(0, 3.2 * size, 0), parts = parts, beam = beam, color = color, phase = math.random() * 6 }
+	local p = { kind = kind, pos = pos + Vector3.new(0, 3.2 * size, 0), ground = pos.Y, parts = parts, beam = beam, color = color, phase = math.random() * 6 }
 	pickups[#pickups + 1] = p
 	return p
 end
@@ -531,7 +539,7 @@ local function collect(p, i)
 	if p.kind == "clock" then
 		timeLeft = timeLeft + Points.clockSeconds
 		levelScore = levelScore + Points.clock
-		Fx.clock(p.pos)
+		Fx.clock(p.pos, p.ground)
 		Fx.popup(p.pos + Vector3.new(0, 3, 0), "+" .. Points.clockSeconds .. "s", P.Clock)
 		ui:play("clock")
 	else
@@ -545,7 +553,7 @@ local function collect(p, i)
 		local pts = base * combo
 		levelScore = levelScore + pts
 		collected = collected + 1
-		if p.kind == "star" then Fx.star(p.pos) else Fx.gift(p.pos, p.color) end
+		if p.kind == "star" then Fx.star(p.pos, p.ground) else Fx.gift(p.pos, p.color, p.ground) end
 		Fx.popup(p.pos + Vector3.new(0, 3, 0), "+" .. pts, p.kind == "star" and P.Star or Color3.new(1, 1, 1))
 		if sounds.gift then
 			sounds.gift.PlaybackSpeed = 1 + (combo - 1) * 0.12
@@ -707,6 +715,8 @@ ContextActionService:SetPosition("GiftHuntSprint", UDim2.new(1, -170, 1, -150))
 -- main loop ------------------------------------------------------------------------------------
 RunService.Heartbeat:Connect(function(dt)
 	if not rootPart or not humanoid then return end
+	local vy = rootPart.AssemblyLinearVelocity.Y
+	if vy < fallSpeed or humanoid.FloorMaterial ~= Enum.Material.Air then fallSpeed = humanoid.FloorMaterial == Enum.Material.Air and vy or math.min(0, fallSpeed + 400 * dt) end
 	-- sprint and stamina
 	local moving = humanoid.MoveDirection.Magnitude > 0.1
 	if exhausted and stamina > 0.3 then exhausted = false end

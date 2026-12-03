@@ -58,6 +58,7 @@ Everything is made by code from plain text files, so it works with Git and with 
 roblox/
 ├── default.project.json                 Rojo project (same layout as the place file)
 ├── GiftHunt.rbxlx                       Ready-to-open place file (built from src/)
+├── assets/vfx/                          Optional textures from the effekseer-vfx skill (MIT)
 ├── src/
 │   ├── ReplicatedStorage/GiftHunt/
 │   │   ├── Config.lua                   Palette, levels, scoring, sounds
@@ -65,7 +66,10 @@ roblox/
 │   │   ├── Campus.lua                   Decodes the campus data; heights, buildings, landmarks
 │   │   ├── LegonData.lua                GENERATED campus data (OpenStreetMap, ODbL)
 │   │   ├── UI.lua                       Menus, HUD, radar, toasts
-│   │   └── Fx.lua                       Pickup and celebration effects
+│   │   ├── Fx.lua                       Which effect plays when, colours per world, screen feedback
+│   │   └── Vfx/
+│   │       ├── Recipes.lua              Effect briefs and layers (effekseer-vfx craft rules)
+│   │       └── Player.lua               Plays the recipes on a 60 FPS timeline
 │   ├── ServerScriptService/
 │   │   ├── GiftHuntServer.server.lua    Builds the worlds, serves the leaderboard
 │   │   └── GiftHuntWorld/               Village.lua, Legon.lua, Leaderboard.lua
@@ -76,12 +80,42 @@ roblox/
     └── mock/                            A small Roblox stand-in to test the game with plain Lua
 ```
 
-- The pickup effects follow the craft rules of the open-source
-  [effekseer-vfx skill](https://github.com/kanaworksai-hue/effekseer-vfx-skill) used by the Unity version:
-  a contact flash, then a ring that grows and thins, then sparks that rise and slow, and a soft puff that fades last.
 - `tools/roblox-campus-data.py` (in the repo's `tools/`) turns `unity/Assets/GiftHunt/Resources/legon-campus.json`
   into `LegonData.lua`, keeping only the areas around the four real-campus levels.
 
+### Visual effects: effekseer-vfx skill
+
+The effects are made the way the open-source
+[effekseer-vfx skill](https://github.com/kanaworksai-hue/effekseer-vfx-skill) (MIT, commit `b0eea10`) works,
+adapted to Roblox. The skill itself builds Effekseer effects and renders them in Godot, which Roblox cannot load,
+so its method is carried over instead of its files:
+
+- **A brief per effect** (`Vfx/Recipes.lua`): role, dominant shape, palette roles (core, body, dark, matter,
+  accent), beats on 60 FPS frames, a layer plan, acceptance lines and things to avoid, in the skill's brief format.
+- **Recipes as layers**, with the skill's units: delay and life in 60 FPS frames, curves in percent of life.
+  Layer kinds follow its primitives: flash, jagged burst with a dark backing, broken arcs that sweep open and
+  erode from the tail, spark tiers with drag and gravity, debris that lands and bounces, smoke, ground rings, a
+  seal, a pillar, rising halos, four-point glints, a stepped clock dial and firework rockets.
+- **Its craft rules**: time structure (contact, body, secondary, dissipation), value layering, a body that
+  changes shape, particles that ease out, and elements that differ in at least three of shape, motion, rhythm,
+  material and secondary motion:
+
+| Effect | When | Category | Shape | Motion | Rhythm |
+|---|---|---|---|---|---|
+| `VFX_Gift_Pop` | gift | hit | jagged burst, ribbon arcs | radial burst, then droop | shortest, 0.9 s |
+| `VFX_Star_Rise` | golden star | holy | pillar of light, star seal | rises, eases in, holds | 1.6 s, no white flash |
+| `VFX_Clock_Rewind` | clock | charge | glass dial, shards | ticks backwards inward, one release | stepped ticks |
+| `VFX_Land_Puff` | landing from a jump | hit | ring of snow or dust at the feet | kicked out along the ground | 0.5 s |
+| `VFX_Level_Clear` | level complete | finisher | three firework shells | rockets climb, shells open | 2.4 s |
+
+- **Daylight**: on the sunny campus the bodies switch from glowing Neon to an alpha-blended saturated colour (the
+  skill notes additive colour washes out to white on a bright stage) and snow turns into Harmattan dust.
+- **Review frame by frame**: `tools/mock/vfx.lua` lints every recipe against those rules, plays each effect
+  through the real player at night and in daylight, and can save every frame. The
+  browser preview's **Effects lab** plays those frames with a review strip of the beats, next to a 5.5-stud dummy.
+- **Textures**: the skill's flash, hit-star and smoke flipbook are in `assets/vfx/`. They are optional (Roblox
+  only shows images uploaded to it); see [assets/vfx/README.md](assets/vfx/README.md).
+- The skill asks for an independent reviewer to score each effect. These were checked by their author only.
 ### Working with Rojo
 
 ```
@@ -94,7 +128,7 @@ rojo build -o GiftHunt.rbxlx
 ```
 python3 tools/roblox-campus-data.py unity/Assets/GiftHunt/Resources/legon-campus.json roblox/src/ReplicatedStorage/GiftHunt/LegonData.lua
 python3 roblox/tools/build-place.py roblox/src roblox/GiftHunt.rbxlx
-cd roblox && luacheck src && lua5.1 tools/mock/run.lua src
+cd roblox && luacheck src && lua5.1 tools/mock/vfx.lua src && lua5.1 tools/mock/run.lua src
 ```
 
 The mock test builds both worlds, checks the terrain voxel arrays, plays all eight levels by walking to

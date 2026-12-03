@@ -33,6 +33,10 @@ jobs:
         working-directory: roblox
         run: luacheck src
 
+      - name: Check the effects (effekseer-vfx craft rules, frame-by-frame play)
+        working-directory: roblox
+        run: lua5.1 tools/mock/vfx.lua src
+
       - name: Play through the game (mock engine)
         working-directory: roblox
         run: lua5.1 tools/mock/run.lua src

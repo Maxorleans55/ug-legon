@@ -118,6 +118,7 @@ end
 local camera = Instance.new("Camera")
 camera.Name = "Camera"
 camera.CFrame = CFrame.new(0, 50, 50)
+camera.FieldOfView = 70
 camera.Parent = Workspace
 Workspace._props.CurrentCamera = camera
 
@@ -143,6 +144,8 @@ local function makeCharacter()
 	h.Name = "Humanoid"
 	h.WalkSpeed = 16
 	h.MoveDirection = Vector3.zero
+	h.HipHeight = 2
+	h.FloorMaterial = Enum.Material.Snow
 	h.Parent = c
 	local root = Instance.new("Part")
 	root.Name = "HumanoidRootPart"
@@ -230,10 +233,21 @@ local function module(name, parent, file)
 	return m
 end
 local RS = game:GetService("ReplicatedStorage")
-local GH = folder("GiftHunt", RS)
-for _, n in ipairs({ "Config", "Build", "Campus", "LegonData", "UI", "Fx" }) do
-	module(n, GH, SRC .. "/ReplicatedStorage/GiftHunt/" .. n .. ".lua")
+-- mirror a folder of .lua files like Rojo: sub-folders become Folders, files ModuleScripts
+local function mirror(dir, parent)
+	local p = io.popen('ls -1 "' .. dir .. '"')
+	for entry in p:lines() do
+		local full = dir .. "/" .. entry
+		if entry:match("%.lua$") then
+			module(entry:gsub("%.lua$", ""), parent, full)
+		else
+			mirror(full, folder(entry, parent))
+		end
+	end
+	p:close()
 end
+local GH = folder("GiftHunt", RS)
+mirror(SRC .. "/ReplicatedStorage/GiftHunt", GH)
 local SSS = game:GetService("ServerScriptService")
 local world = folder("GiftHuntWorld", SSS)
 for _, n in ipairs({ "Village", "Legon", "Leaderboard" }) do

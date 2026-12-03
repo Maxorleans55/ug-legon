@@ -77,6 +77,7 @@ The same game as a Roblox experience in [`roblox/`](roblox/README.md): open [`ro
 - A snowy night village (great tree, Ferris wheel, carousel, ice castle, ski slope, windmill, gingerbread house) for levels 1–4
 - The real Legon campus for levels 5–8: smooth terrain, 200 buildings, roads and shade trees from OpenStreetMap, with a Christmas tree at each landmark
 - Gifts, stars, clocks, combos, radar, sprint, level select, explore mode and a leaderboard on Roblox DataStores
+- Effects built to the craft rules of the open-source [effekseer-vfx skill](https://github.com/kanaworksai-hue/effekseer-vfx-skill): briefs, layered recipes on a 60 FPS timeline, and a frame-by-frame check
 - Written in Luau as plain text files (works with [Rojo](https://rojo.space)), tested by a full play-through on every push
 
 ### ✨ Everywhere
