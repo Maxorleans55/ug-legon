@@ -1,0 +1,21 @@
+{
+  "name": "GiftHunt",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "GiftHunt": { "$path": "src/ReplicatedStorage/GiftHunt" }
+    },
+    "ServerScriptService": {
+      "$path": "src/ServerScriptService"
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": { "$path": "src/StarterPlayer/StarterPlayerScripts" }
+    },
+    "Workspace": {
+      "$properties": { "StreamingEnabled": false }
+    },
+    "Lighting": {
+      "$properties": { "Technology": "Future" }
+    }
+  }
+}
