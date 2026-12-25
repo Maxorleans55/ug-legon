@@ -18,13 +18,18 @@ main = {"elements": [
     sq(2, 0.000, 0.0010, 0.0002, {"building": "yes", "name": "Balme Library extension"}),
     line(3, [(0.0001, -0.002), (0.0001, 0.003)], {"highway": "service", "name": "Balme Library Road"}),
     sq(4, 0.002, 0.000, 0.0005, {"building": "yes", "name": "Great Hall"}),
-    line(5, [(-0.004, 0.0), (-0.002, 0.0), (0.0, 0.0)], {"highway": "primary", "name": "University Avenue"}),
+    line(5, [(-0.0045, 0.0), (-0.004, 0.0), (-0.002, 0.0), (0.0, 0.0), (0.0012, 0.0)], {"highway": "primary"}),
+    sq(9, -0.0049, 0.0003, 0.0002, {"building": "university", "name": "James Quartey Building, JQB"}),
+    sq(13, 0.0014, -0.0002, 0.0004, {"building": "dormitory", "name": "Commonwealth Hall"}),
     sq(6, -0.003, 0.002, 0.0008, {"leisure": "track", "name": "Athletics track"}),
+    sq(7, 0.006, 0.000, 0.0003, {"building": "dormitory", "name": "Akuafo Hall Annex A"}),
+    line(8, [(0.007, -0.002), (0.007, 0.004)], {"highway": "residential", "name": "Akuafo Road"}),
 ]}
 extra = {"elements": [
     sq(10, 0.004, 0.004, 0.0015, {"leisure": "stadium", "name": "University of Ghana Sports Stadium"}),
     sq(11, -0.005, -0.004, 0.0020, {"leisure": "garden", "name": "Legon Botanical Gardens"}),
-    {"type": "node", "id": 12, "lat": LAT - 0.006, "lon": LON, "tags": {"barrier": "gate", "name": "University of Ghana Main Gate"}},
+    {"type": "node", "id": 12, "lat": LAT - 0.0045, "lon": LON, "tags": {"barrier": "gate"}},
+    {"type": "node", "id": 14, "lat": LAT + 0.009, "lon": LON + 0.009, "tags": {"barrier": "gate"}},
     sq(1, 0.000, 0.000, 0.0006, {"building": "university", "name": "The Balme Library"}),
 ]}
 
@@ -38,15 +43,17 @@ with tempfile.TemporaryDirectory() as d:
     lm = {l["key"]: l for l in data["landmarks"]}
     checks = {
         "balme picks the main building, not the road or the annex": lm["balme"]["src"] == "osm:way/1 The Balme Library",
-        "University Avenue found as a road": lm["avenue"]["src"].startswith("osm:way/5"),
+        "a hall is never matched to a road of the same name": lm["workshop"]["src"] == "osm:way/7 Akuafo Hall Annex A",
+        "University Avenue derived from Main Gate to Commonwealth Hall": lm["avenue"].get("approx") and len(data["avenue"]) >= 6,
+        "University Square placed next to Balme Library": lm["square"].get("approx") and abs(lm["square"]["x"] - lm["balme"]["x"]) < 60,
         "athletic oval found from leisure=track": lm["oval"]["src"].startswith("osm:way/6"),
         "stadium found in the landmark file": lm["stadium"]["src"].startswith("osm:way/10"),
         "gardens found": lm["gardens"]["src"].startswith("osm:way/11"),
-        "main gate found from the gate node": lm["archway"]["src"].startswith("osm:node/12"),
+        "main gate is the gate nearest JQB, marked approximate": lm["archway"]["src"].startswith("osm:node/12") and lm["archway"].get("approx"),
         "duplicate element not added twice": sum(1 for x in data["buildings"] if x["n"] == "The Balme Library") == 1,
-        "road names kept": any(r.get("n") == "University Avenue" for r in data["roads"]),
+        "road names kept": any(r.get("n") == "Balme Library Road" for r in data["roads"]),
         "areas kept": {x["k"] for x in data["areas"]} >= {"track", "stadium", "garden"},
-        "missing listed, not invented": "market" in data["missing"] and "market" not in lm and "fairground" in data["missing"],
+        "missing listed, not invented": "market" in data["missing"] and "market" not in lm and "cafeteria" in data["missing"],
     }
     bad = [k for k, ok in checks.items() if not ok]
     for k, ok in checks.items():

@@ -36,7 +36,15 @@ LANDMARKS = [
     ("market", "Night Market", "market", r"night\s*market"),
     ("stadium", "University of Ghana Sports Stadium", "stadium", r"stadium"),
     ("gardens", "Botanical Gardens", "name", r"botanical"),
+    ("jqb", "Jones Quartey Building (JQB)", "name", r"quartey|\bjqb\b"),
 ]
+DRIVE = {"trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "service", "living_street"}
+
+# Places that OpenStreetMap does not name, derived from published descriptions of the campus.
+# Each one is marked "approx" with the reference it follows.
+REF_MAIN_GATE = "UG: Main Gate is opposite the Legon Police Station on the N4; JQB is close to the main entrance"
+REF_AVENUE = "UG profile: from the main gate, University Avenue extends to Commonwealth Hall on Legon Hill"
+REF_SQUARE = "UG profile: mid-way along the avenue, the University Square is overlooked by the Balme Library"
 AREA_KINDS = {"stadium", "track", "pitch", "park", "garden", "sports_centre"}
 ROAD_W = {"trunk": 14, "primary": 12, "secondary": 10, "tertiary": 8, "unclassified": 7, "residential": 6, "service": 4.5,
           "living_street": 5, "pedestrian": 5, "footway": 2.2, "path": 1.8, "cycleway": 2, "steps": 2, "track": 3}
@@ -202,7 +210,7 @@ def find_landmarks(els, named):
             elif how == "market":
                 ok = bool(rx.search(name))
             else:
-                ok = bool(name) and bool(rx.search(name))
+                ok = bool(name) and bool(rx.search(name)) and not t.get("highway")
             if not ok:
                 continue
             fp = feature_points(el)
@@ -228,6 +236,86 @@ def find_landmarks(els, named):
         else:
             missing.append(key)
     return found, missing
+
+
+def road_graph(els):
+    """Graph of drivable roads; nodes are shared coordinates."""
+    adj = {}
+    for el in els:
+        t = el.get("tags") or {}
+        if el.get("type") != "way" or t.get("highway") not in DRIVE or not el.get("geometry"):
+            continue
+        pts = [project(p["lat"], p["lon"]) for p in el["geometry"]]
+        keys = [(round(x, 1), round(z, 1)) for x, z in pts]
+        for a, b in zip(keys, keys[1:]):
+            d = math.hypot(a[0] - b[0], a[1] - b[1])
+            adj.setdefault(a, []).append((b, d))
+            adj.setdefault(b, []).append((a, d))
+    return adj
+
+
+def nearest_node(adj, x, z):
+    return min(adj, key=lambda k: (k[0] - x) ** 2 + (k[1] - z) ** 2) if adj else None
+
+
+def shortest_path(adj, a, b):
+    import heapq
+    dist, prev, heap = {a: 0.0}, {}, [(0.0, a)]
+    while heap:
+        d, u = heapq.heappop(heap)
+        if u == b:
+            break
+        if d > dist.get(u, math.inf):
+            continue
+        for v, w in adj.get(u, []):
+            nd = d + w
+            if nd < dist.get(v, math.inf):
+                dist[v], prev[v] = nd, u
+                heapq.heappush(heap, (nd, v))
+    if b not in dist:
+        return []
+    path = [b]
+    while path[-1] != a:
+        path.append(prev[path[-1]])
+    return path[::-1]
+
+
+def derive_unnamed(els, landmarks, missing):
+    """Place the Main Gate, University Avenue and University Square from published descriptions."""
+    by = {l["key"]: l for l in landmarks}
+    route = []
+    if "archway" in missing and "jqb" in by:
+        jx, jz = by["jqb"]["x"], by["jqb"]["z"]
+        gates = []
+        for el in els:
+            t = el.get("tags") or {}
+            if el.get("type") == "node" and t.get("barrier") == "gate":
+                x, z = project(el["lat"], el["lon"])
+                gates.append((math.hypot(x - jx, z - jz), x, z, el.get("id")))
+        if gates:
+            d, x, z, gid = min(gates)
+            if d < 600:
+                g = {"key": "archway", "label": "Main Gate", "x": r1(x), "z": r1(z), "approx": True,
+                     "src": f"osm:node/{gid} gate nearest JQB ({d:.0f} m); {REF_MAIN_GATE}"}
+                landmarks.append(g); missing.remove("archway"); by["archway"] = g
+    adj = road_graph(els)
+    if "archway" in by and "fairground" in by and adj:
+        a = nearest_node(adj, by["archway"]["x"], by["archway"]["z"])
+        b = nearest_node(adj, by["fairground"]["x"], by["fairground"]["z"])
+        route = shortest_path(adj, a, b)
+    if route and "avenue" in missing:
+        mid = route[len(route) // 2]
+        length = sum(math.hypot(route[i][0] - route[i - 1][0], route[i][1] - route[i - 1][1]) for i in range(1, len(route)))
+        landmarks.append({"key": "avenue", "label": "University Avenue", "x": r1(mid[0]), "z": r1(mid[1]), "approx": True,
+                          "src": f"shortest drivable road Main Gate to Commonwealth Hall ({length:.0f} m); {REF_AVENUE}"})
+        missing.remove("avenue")
+    if route and "square" in missing and "balme" in by:
+        bx, bz = by["balme"]["x"], by["balme"]["z"]
+        sx, sz = min(route, key=lambda p: (p[0] - bx) ** 2 + (p[1] - bz) ** 2)
+        landmarks.append({"key": "square", "label": "University Square", "x": r1((sx + bx) / 2), "z": r1((sz + bz) / 2), "approx": True,
+                          "src": f"between Balme Library and the avenue; {REF_SQUARE}"})
+        missing.remove("square")
+    return route
 
 
 def r1(v):
@@ -306,6 +394,7 @@ def main():
                 areas.append({"k": kind, "n": t.get("name", ""), "p": [r1(v) for xz in ring for v in xz]})
 
     landmarks, missing = find_landmarks(els, named)
+    route = derive_unnamed(els, landmarks, missing)
     if not math.isfinite(min_x):
         min_x = min_z = -500
         max_x = max_z = 500
@@ -337,6 +426,7 @@ def main():
         "trees": trees,
         "landmarks": landmarks,
         "areas": areas,
+        "avenue": [r1(v) for xz in route for v in xz],
         "missing": missing,
     }
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
