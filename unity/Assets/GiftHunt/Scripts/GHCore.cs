@@ -55,6 +55,9 @@ namespace GiftHunt
         static Texture2D softTex;
         static readonly Dictionary<string, Material> cache = new Dictionary<string, Material>();
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { litBase = null; glowShader = null; softTex = null; cache.Clear(); }
+
         // The render pipeline's default lit material (URP Lit in the Universal 3D template), taken from a primitive
         // so it is always included in builds.
         static Material LitBase()
@@ -73,7 +76,7 @@ namespace GiftHunt
         {
             string key = "L" + ColorUtility.ToHtmlStringRGBA(c) + smoothness.ToString("0.00");
             Material m;
-            if (cache.TryGetValue(key, out m)) return m;
+            if (cache.TryGetValue(key, out m) && m != null) return m;
             m = new Material(LitBase());
             m.color = c;
             if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
@@ -88,7 +91,7 @@ namespace GiftHunt
         {
             string key = "G" + ColorUtility.ToHtmlStringRGBA(c) + (soft ? "s" : "");
             Material m;
-            if (cache.TryGetValue(key, out m)) return m;
+            if (cache.TryGetValue(key, out m) && m != null) return m;
             if (glowShader == null) glowShader = Shader.Find("Sprites/Default") ?? Shader.Find("Unlit/Color");
             m = new Material(glowShader);
             m.color = c;
@@ -122,6 +125,9 @@ namespace GiftHunt
     {
         static readonly Dictionary<int, Mesh> cones = new Dictionary<int, Mesh>();
         static Mesh roof;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { cones.Clear(); roof = null; }
 
         public static GameObject Prim(PrimitiveType t, Transform parent, Vector3 pos, Vector3 scale, Material m, bool collider, float rotY = 0f)
         {
@@ -172,7 +178,7 @@ namespace GiftHunt
         public static Mesh Cone(int seg = 8)
         {
             Mesh m;
-            if (cones.TryGetValue(seg, out m)) return m;
+            if (cones.TryGetValue(seg, out m) && m != null) return m;
             var v = new List<Vector3>();
             var t = new List<int>();
             for (int i = 0; i < seg; i++)
@@ -333,13 +339,17 @@ namespace GiftHunt
         public static readonly LevelDef[] All =
         {
             new LevelDef { id = 1, name = "Tree Square", sub = "Warm up around the great Christmas tree", gifts = 8, stars = 0, clocks = 1, time = 60, r0 = 9, r1 = 40, start = new Vector2(0, 30) },
-            new LevelDef { id = 2, name = "Ice Lake & Fairground", sub = "Skate west, ride east", gifts = 10, stars = 1, clocks = 2, time = 85, r0 = 20, r1 = 100, zAbsMax = 24, start = new Vector2(0, 30) },
-            new LevelDef { id = 3, name = "Santa's Workshop", sub = "The north side: workshop, ice castle and ski slope", gifts = 12, stars = 1, clocks = 2, time = 95, r0 = 25, r1 = 100, zMax = -10, start = new Vector2(0, -30) },
-            new LevelDef { id = 4, name = "The Whole Valley", sub = "Every corner of the village", gifts = 15, stars = 2, clocks = 3, time = 125, r0 = 8, r1 = 105, start = new Vector2(0, 40) },
-            new LevelDef { id = 5, real = true, name = "Balme Library", sub = "The real campus: around the main library", landmarks = new[] { "balme", "greathall" }, radius = 130, gifts = 8, stars = 1, clocks = 1, time = 90 },
+            new LevelDef { id = 2, real = true, name = "Balme Library", sub = "The real campus: around the main library", landmarks = new[] { "balme", "greathall" }, radius = 130, gifts = 8, stars = 1, clocks = 1, time = 90 },
+            new LevelDef { id = 3, name = "Ice Lake & Fairground", sub = "Skate west, ride east", gifts = 10, stars = 1, clocks = 2, time = 85, r0 = 20, r1 = 100, zAbsMax = 24, start = new Vector2(0, 30) },
+            new LevelDef { id = 4, name = "Santa's Workshop", sub = "The north side: workshop, ice castle and ski slope", gifts = 12, stars = 1, clocks = 2, time = 95, r0 = 25, r1 = 100, zMax = -10, start = new Vector2(0, -30) },
+            new LevelDef { id = 5, name = "The Whole Valley", sub = "Every corner of the village", gifts = 15, stars = 2, clocks = 3, time = 125, r0 = 8, r1 = 105, start = new Vector2(0, 40) },
             new LevelDef { id = 6, real = true, name = "The Great Hall", sub = "Up on Legon Hill", landmarks = new[] { "greathall", "balme" }, radius = 140, gifts = 10, stars = 1, clocks = 2, time = 100 },
             new LevelDef { id = 7, real = true, name = "Commonwealth Hall", sub = "Vandal City", landmarks = new[] { "fairground", "icelake", "balme" }, radius = 150, gifts = 12, stars = 1, clocks = 2, time = 110 },
-            new LevelDef { id = 8, real = true, name = "Akuafo & Legon Hall", sub = "The final hunt", landmarks = new[] { "workshop", "icelake", "balme" }, radius = 165, gifts = 15, stars = 2, clocks = 3, time = 135 },
+            new LevelDef { id = 8, real = true, name = "Akuafo & Legon Hall", sub = "Two halls side by side", landmarks = new[] { "workshop", "icelake", "balme" }, radius = 165, gifts = 15, stars = 2, clocks = 3, time = 135 },
+            new LevelDef { id = 9, real = true, name = "Main Gate", sub = "Lights along University Avenue", landmarks = new[] { "archway", "avenue", "jqb" }, radius = 150, gifts = 12, stars = 1, clocks = 2, time = 110 },
+            new LevelDef { id = 10, real = true, name = "Night Market", sub = "Lanterns and stalls", landmarks = new[] { "market", "oval" }, radius = 140, gifts = 12, stars = 1, clocks = 2, time = 110 },
+            new LevelDef { id = 11, real = true, name = "Athletic Oval & Stadium", sub = "Laps around the sports fields", landmarks = new[] { "oval", "stadium" }, radius = 170, gifts = 14, stars = 2, clocks = 3, time = 125 },
+            new LevelDef { id = 12, real = true, name = "Botanical Gardens", sub = "The final hunt", landmarks = new[] { "gardens" }, radius = 180, gifts = 16, stars = 2, clocks = 3, time = 145 },
         };
 
         public const int GiftPoints = 100, StarPoints = 500, ClockPoints = 50, TimeBonus = 20, ComboMax = 5;
@@ -357,6 +367,9 @@ namespace GiftHunt
     {
         static AudioSource sfx, music;
         static readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { sfx = null; music = null; clips.Clear(); }
         const int Rate = 44100;
 
         public static void Init(GameObject host)

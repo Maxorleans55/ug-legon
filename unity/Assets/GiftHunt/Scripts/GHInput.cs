@@ -14,6 +14,9 @@ namespace GiftHunt
         public static Vector2 CamDrag;        // pixels dragged this frame (mouse or finger), consumed by the camera
         static bool touchJump;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { TouchMove = Vector2.zero; TouchSprint = false; CamDrag = Vector2.zero; touchJump = false; }
+
         public static void PressJump() { touchJump = true; }
 
         public static bool IsTouch()

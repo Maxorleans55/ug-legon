@@ -248,7 +248,9 @@ namespace GiftHunt
             g.SetParent(card, false);
             var grid = g.gameObject.AddComponent<GridLayoutGroup>();
             grid.cellSize = new Vector2(150, 100); grid.spacing = new Vector2(10, 10); grid.childAlignment = TextAnchor.UpperCenter;
-            g.gameObject.AddComponent<LayoutElement>().preferredHeight = 100;
+            int count = 0;
+            foreach (var l in levels) if (l.real == real) count++;
+            g.gameObject.AddComponent<LayoutElement>().preferredHeight = Mathf.CeilToInt(count / 4f) * 110 - 10;
             foreach (var l in levels)
             {
                 if (l.real != real) continue;
