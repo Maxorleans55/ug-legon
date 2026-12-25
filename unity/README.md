@@ -68,11 +68,21 @@ The touch controls switch on automatically on phones. Android needs the Android 
 | `GHCameraRig.cs` | third-person camera with damping, wall avoidance and shake |
 | `GHVillage.cs` | the Christmas village (plaza and tree, house rings, ice lake, fairground, workshop, ice castle, ski slope, windmill, gingerbread lane, archway, pines, mountains, villagers) |
 | `GHLegon.cs` | the real campus from `legon-campus.json` (terrain, sports fields and parks, buildings, roads, trees, landmark labels) |
+| `GHCampusStyle.cs` | the Legon look for every building: white walls with louvred windows per floor and clay hipped roofs |
+| `GHLandmarks.cs` | hand-made landmark pieces: Balme Library clock tower, University Square pool and palms, Commonwealth Hall tower (approximate location) |
 | `GHLegonXmas.cs` | Christmas on campus: Main Gate arch, University Avenue lights, University Square tree, Night Market stalls, landmark trees |
+| `GHMap.cs` | campus minimap in the radar, full campus map (M) and the landmark marker (N for the next landmark) |
 | `GHPickup.cs`, `GHVfx.cs` | gifts, stars and clocks, and their effects |
 | `GHUI.cs` + `GHJoystick`, `GHHoldButton`, `GHDragArea` | menus, HUD, radar and touch controls (uGUI, built in code) |
 | `GHCore.cs` | palette (art bible), materials, meshes, level data, sound, scores and progress |
 | `GHInput.cs` | keyboard, gamepad and touch, with either the Input System or the old Input Manager |
+
+### Sound effects: +1 Wings
+
+Gift, star and clock pickups, the countdown, jumps and landings, level results, unlocks, the campus map and the
+menu clicks use the +1 Wings sound set in `Resources/SFX` (original sounds made with jsfxr, which is UNLICENSE, and
+numpy synthesis; no licence or attribution needed). `GHSfx` maps each game sound to a file and keeps the generated
+blips as a fallback if a file is missing.
 
 ### Visual effects: effekseer-vfx skill
 

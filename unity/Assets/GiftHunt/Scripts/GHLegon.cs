@@ -13,10 +13,12 @@ namespace GiftHunt
     [Serializable] public class CampusRoad { public float w; public string n; public float[] p; }
     [Serializable] public class CampusLandmark { public string key, label, src; public float x, z; public bool approx; }
     [Serializable] public class CampusArea { public string k, n; public float[] p; }
+    [Serializable] public class CampusOrigin { public double lat = 5.6505, lon = -0.187; }
     [Serializable]
     public class CampusData
     {
         public string attribution;
+        public CampusOrigin origin;
         public CampusTerrain terrain;
         public CampusBuilding[] buildings;
         public CampusRoad[] roads;
@@ -34,7 +36,9 @@ namespace GiftHunt
         public readonly Dictionary<string, Vector3> Landmarks = new Dictionary<string, Vector3>();
         public readonly Dictionary<string, string> LandmarkNames = new Dictionary<string, string>();
         public readonly HashSet<string> Approximate = new HashSet<string>();
+        public readonly Dictionary<string, Vector2[]> NamedRings = new Dictionary<string, Vector2[]>();
         public int BuildingCount;
+        public float HeightScale = 1f;
         readonly List<Transform> labels = new List<Transform>();
         readonly List<Vector2[]> rings = new List<Vector2[]>();
         readonly Dictionary<long, List<int>> ringGrid = new Dictionary<long, List<int>>();
@@ -62,7 +66,7 @@ namespace GiftHunt
             int i = (int)fx, j = (int)fz;
             float ax = fx - i, az = fz - j;
             float a = t.h[j * t.nx + i], b = t.h[j * t.nx + i + 1], c = t.h[(j + 1) * t.nx + i], d = t.h[(j + 1) * t.nx + i + 1];
-            return Mathf.Lerp(Mathf.Lerp(a, b, ax), Mathf.Lerp(c, d, ax), az);
+            return Mathf.Lerp(Mathf.Lerp(a, b, ax), Mathf.Lerp(c, d, ax), az) * HeightScale;
         }
 
         public bool InsideBuilding(float x, float z)
@@ -93,6 +97,7 @@ namespace GiftHunt
             Roads();
             Trees();
             Labels();
+            new GHLandmarks(this).Build();
             new GHLegonXmas(this).Build();
         }
 
@@ -114,7 +119,7 @@ namespace GiftHunt
         {
             var t = Data.terrain;
             i = Mathf.Min(i, t.nx - 1); j = Mathf.Min(j, t.nz - 1);
-            float h = t.h != null && t.h.Length == t.nx * t.nz ? t.h[j * t.nx + i] : 0f;
+            float h = t.h != null && t.h.Length == t.nx * t.nz ? t.h[j * t.nx + i] * HeightScale : 0f;
             return new Vector3(t.x0 + i * t.step, h, -(t.z0 + j * t.step));
         }
 
@@ -163,11 +168,13 @@ namespace GiftHunt
 
         void Buildings()
         {
-            var walls = new GHMeshBatch("Buildings", Root, GHMat.Lit(new Color(0.95f, 0.93f, 0.87f), 0.1f), true);
-            var landmarkWalls = new GHMeshBatch("Landmarks", Root, GHMat.Lit(new Color(1f, 0.92f, 0.72f), 0.15f), true);
-            var roofs = new GHMeshBatch("Roofs", Root, GHMat.Lit(new Color(0.72f, 0.36f, 0.24f), 0.1f), false);
-            var landmarkNames = new HashSet<string>();
-            if (Data.landmarks != null) foreach (var l in Data.landmarks) landmarkNames.Add(l.label);
+            var wallTex = GHCampusStyle.WallTexture();
+            var walls = new GHMeshBatch("Buildings", Root, GHMat.LitTex("walls", wallTex, Color.white, 0.12f), true);
+            var landmarkWalls = new GHMeshBatch("Landmarks", Root, GHMat.LitTex("walls-landmark", wallTex, new Color(1f, 0.97f, 0.9f), 0.15f), true);
+            var roofs = new GHMeshBatch[GHCampusStyle.RoofColors.Length];
+            for (int r = 0; r < roofs.Length; r++)
+                roofs[r] = new GHMeshBatch("Roofs", Root, GHMat.LitTwoSided(GHCampusStyle.RoofColors[r], 0.08f), false);
+            int index = 0;
             foreach (var b in Data.buildings)
             {
                 if (b.p == null || b.p.Length < 6) continue;
@@ -180,9 +187,10 @@ namespace GiftHunt
                     float h = HeightAt(ring[i].x, ring[i].y);
                     lo = Mathf.Min(lo, h); hi = Mathf.Max(hi, h);
                 }
-                float y0 = lo - 0.4f, y1 = hi + Mathf.Max(3f, b.h);
                 bool lm = !string.IsNullOrEmpty(b.n) && IsLandmarkName(b.n);
-                Extrude(lm ? landmarkWalls : walls, roofs, ring, y0, y1);
+                float height = Mathf.Max(3f, LandmarkHeight(b.n, b.h));
+                GHCampusStyle.Building(lm ? landmarkWalls : walls, roofs[index++ % roofs.Length], ring, hi, lo, height);
+                if (!string.IsNullOrEmpty(b.n) && !NamedRings.ContainsKey(b.n)) NamedRings[b.n] = ring;
                 int idx = rings.Count;
                 rings.Add(ring);
                 float minX = float.MaxValue, maxX = float.MinValue, minZ = float.MaxValue, maxZ = float.MinValue;
@@ -196,8 +204,19 @@ namespace GiftHunt
                         list.Add(idx);
                     }
             }
-            walls.Flush(); landmarkWalls.Flush(); roofs.Flush();
+            walls.Flush(); landmarkWalls.Flush();
+            foreach (var r in roofs) r.Flush();
             BuildingCount = rings.Count;
+        }
+
+        // OpenStreetMap has no height for the big landmarks, so they use their real storeys
+        static float LandmarkHeight(string name, float mapHeight)
+        {
+            if (string.IsNullOrEmpty(name)) return mapHeight;
+            string s = name.ToLowerInvariant();
+            if (s.Contains("balme library")) return 13.6f;
+            if (s.Contains("great hall")) return 17f;
+            return mapHeight;
         }
 
         bool IsLandmarkName(string name)
@@ -205,30 +224,6 @@ namespace GiftHunt
             string s = name.ToLowerInvariant();
             return s.Contains("balme") || s.Contains("great hall") || s.Contains("commonwealth") || s.Contains("akuafo") ||
                    s.Contains("legon hall") || s.Contains("volta hall") || s.Contains("sarbah") || s.Contains("nelson") || s.Contains("sey hall");
-        }
-
-        static void Extrude(GHMeshBatch walls, GHMeshBatch roofs, Vector2[] ring, float y0, float y1)
-        {
-            int n = ring.Length;
-            float area = 0f;
-            for (int i = 0, j = n - 1; i < n; j = i++) area += ring[j].x * ring[i].y - ring[i].x * ring[j].y;
-            for (int i = 0; i < n; i++)
-            {
-                var p = ring[i]; var q = ring[(i + 1) % n];
-                Vector3 a = new Vector3(p.x, y0, p.y), b = new Vector3(p.x, y1, p.y), c = new Vector3(q.x, y1, q.y), d = new Vector3(q.x, y0, q.y);
-                var e = q - p;
-                var outward = area > 0f ? new Vector3(e.y, 0f, -e.x) : new Vector3(-e.y, 0f, e.x);
-                if (Vector3.Dot(Vector3.Cross(b - a, c - a), outward) >= 0f) walls.Quad(a, b, c, d, Color.white);
-                else walls.Quad(a, d, c, b, Color.white);
-            }
-            var tris = GHMesh.Triangulate(ring);
-            for (int k = 0; k + 2 < tris.Count; k += 3)
-            {
-                var a = new Vector3(ring[tris[k]].x, y1, ring[tris[k]].y);
-                var b = new Vector3(ring[tris[k + 1]].x, y1, ring[tris[k + 1]].y);
-                var c = new Vector3(ring[tris[k + 2]].x, y1, ring[tris[k + 2]].y);
-                Up(roofs, a, b, c);
-            }
         }
 
         void Roads()
@@ -354,7 +349,7 @@ namespace GiftHunt
                 if (l.approx) Approximate.Add(l.key);
                 var g = new GameObject("Label " + l.label);
                 g.transform.SetParent(Root, false);
-                g.transform.localPosition = pos + Vector3.up * 30f;
+                g.transform.localPosition = pos + Vector3.up * 44f;
                 var tm = g.AddComponent<TextMesh>();
                 tm.text = l.approx ? l.label + "\n<size=48>approximate location</size>" : l.label;
                 tm.richText = true;

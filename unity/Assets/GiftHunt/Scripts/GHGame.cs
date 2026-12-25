@@ -21,6 +21,7 @@ namespace GiftHunt
         GHPlayer player;
         GHVillage village;
         GHLegon legon;
+        GHMap map;
         ParticleSystem snow;
         bool isTouch, menuSub;
 
@@ -46,6 +47,7 @@ namespace GiftHunt
             if (player != null) player.controlEnabled = s == State.Playing;
             if (rig != null) { rig.enabled = s != State.Menu && s != State.Loading; rig.swoop = s == State.Countdown; }
             if (ui != null) ui.SetPlaying(s == State.Countdown || s == State.Playing || s == State.LevelDone, isTouch);
+            if (map != null && s != State.Playing && s != State.Countdown) map.Hide();
             if (StateChanged != null) StateChanged(s);
         }
 
@@ -93,6 +95,8 @@ namespace GiftHunt
 
             ui = new GHUI();
             ui.Build(TogglePause);
+            ui.OnMap = () => { if (map != null && def != null && def.real && Current == State.Playing) { map.ToggleFull(); GHSfx.Play("map", 1f, 0.6f); } };
+            ui.OnNextTarget = () => { if (map != null && def != null && def.real) { map.NextTarget(); GHSfx.Play("target", 1f, 0.6f); } };
 
             village = new GHVillage();
             village.Build();
@@ -165,6 +169,12 @@ namespace GiftHunt
             foreach (var p in pickups) if (p.alive) p.Tick(dt, cam);
             player.cameraYaw = rig.yaw;
 
+            if (Current == State.Playing && def.real && map != null)
+            {
+                if (GHInput.MapPressed()) { map.ToggleFull(); GHSfx.Play("map", 1f, 0.6f); }
+                if (GHInput.NextTargetPressed()) { map.NextTarget(); GHSfx.Play("target", 1f, 0.6f); }
+            }
+
             if (Current == State.Playing)
             {
                 elapsed += dt;
@@ -204,6 +214,12 @@ namespace GiftHunt
             }
             float rel = Mathf.DeltaAngle(rig.yaw, player.transform.eulerAngles.y);
             ui.Radar(list, def.real ? 120f : 70f, rel, nearest < float.MaxValue ? "Nearest gift: " + Mathf.RoundToInt(nearest) + " m" : "");
+            if (def.real && map != null && (Current == State.Playing || Current == State.Countdown))
+            {
+                var gifts = new List<Vector4>();
+                foreach (var p in pickups) if (p.alive) gifts.Add(new Vector4(p.pos.x, p.pos.y, p.pos.z, (int)p.type));
+                map.Tick(cam, pp, player.transform.eulerAngles.y, rig.yaw, 120f, gifts);
+            }
         }
 
         // ------------------------------------------------------------- screens
@@ -252,7 +268,7 @@ namespace GiftHunt
             menuSub = true;
             ui.Card(600f);
             ui.Title("How to play", 38);
-            ui.Sub("Find every gift before the timer runs out. Follow the light beams and the radar in the corner.");
+            ui.Sub("Find every gift before the timer runs out. Follow the light beams and the radar in the corner. On the campus the radar shows the real map: press M (or Map) for the whole campus, and N (or Next) to point the gold marker at another landmark.");
             ui.Sub("Grab gifts quickly one after another for a combo (up to x" + GHLevels.ComboMax + " points).");
             ui.Sub("Golden star gifts are worth " + GHLevels.StarPoints + " points. Clocks add " + GHLevels.ClockSeconds + " seconds. Time left at the end becomes bonus points.");
             ui.Sub(isTouch ? "Move with the joystick, tap JUMP to jump and hold RUN to sprint. Drag anywhere else to turn the camera."
@@ -315,6 +331,8 @@ namespace GiftHunt
                 }
                 legon = new GHLegon();
                 legon.Build(data);
+                map = new GHMap();
+                map.Build(ui, legon);
                 yield return null;
             }
             village.Root.gameObject.SetActive(!d.real);
@@ -342,7 +360,7 @@ namespace GiftHunt
                 foreach (var k in d.landmarks)
                 {
                     Vector3 lp;
-                    if (legon.Landmarks.TryGetValue(k, out lp)) { center = lp; break; }
+                    if (legon.Landmarks.TryGetValue(k, out lp)) { center = lp; if (map != null) map.SetTarget(k); break; }
                 }
                 // a fence keeps the hunt near the landmark
                 float fr = d.radius * 1.35f;
@@ -360,6 +378,8 @@ namespace GiftHunt
                 DecoratedTree(FreeSpot(center + new Vector3(14f, 0, -10f), 30f));
             }
             Physics.SyncTransforms();
+            ui.MapButtons(d.real && map != null);
+            if (map != null && !d.real) map.Hide();
 
             Vector3 wish = d.real ? center + new Vector3(d.radius * 0.45f, 0, -d.radius * 0.45f) : new Vector3(d.start.x, 0, d.start.y);
             startPos = FreeSpot(wish, 40f) + Vector3.up * 0.1f;
@@ -520,11 +540,13 @@ namespace GiftHunt
             Set(State.LevelDone);
             int bonus = Mathf.CeilToInt(timeLeft) * GHLevels.TimeBonus;
             runScore += bonus; levelScore += bonus; runLevels++;
+            bool unlockedNew = def.id + 1 > GHProgress.Unlocked && def.id < GHLevels.All.Length;
             GHProgress.Unlocked = Mathf.Max(GHProgress.Unlocked, def.id + 1);
             GHProgress.SetBest(def.id, levelScore);
-            GHSfx.Play("win");
-            GHVfx.Celebrate(player.transform.position);
             bool last = def.id >= GHLevels.All.Length;
+            GHSfx.Play(last ? "finale" : "win");
+            if (unlockedNew) StartCoroutine(PlayLater("unlock", 1.6f));
+            GHVfx.Celebrate(player.transform.position);
             ui.Flash(last ? "YOU DID IT!" : "LEVEL COMPLETE!", "", 1.5f);
             yield return new WaitForSecondsRealtime(1.6f);
             if (last)
@@ -548,6 +570,19 @@ namespace GiftHunt
             else if (!next.real && def.real) ui.Note("Next: back to the Christmas village.");
             ui.Btn("Level " + next.id + ": " + next.name, () => StartCoroutine(StartLevel(next.id)), true);
             ui.Btn("Stop and save score", () => { lastRun = Entry(def.id); lastKind = "quit"; lastSubmitted = false; EndLevel(); ShowResult("quit"); });
+        }
+
+        Vector3 LevelCenter(LevelDef d)
+        {
+            Vector3 lp;
+            foreach (var k in d.landmarks) if (legon.Landmarks.TryGetValue(k, out lp)) return lp;
+            return new Vector3(0, legon.HeightAt(0, 0), 0);
+        }
+
+        IEnumerator PlayLater(string sound, float seconds)
+        {
+            yield return new WaitForSecondsRealtime(seconds);
+            GHSfx.Play(sound, 1f, 0.8f);
         }
 
         IEnumerator TimeUp()

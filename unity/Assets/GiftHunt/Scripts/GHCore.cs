@@ -86,6 +86,34 @@ namespace GiftHunt
             return m;
         }
 
+        /// Lit material with a texture repeated by the mesh's UVs (for walls with windows)
+        public static Material LitTex(string key, Texture2D tex, Color tint, float smoothness = 0.1f, bool twoSided = false)
+        {
+            key = "T" + key + (twoSided ? "2" : "");
+            Material m;
+            if (cache.TryGetValue(key, out m) && m != null) return m;
+            m = new Material(LitBase());
+            m.color = tint;
+            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", tint);
+            if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", tex);
+            m.mainTexture = tex;
+            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smoothness);
+            if (twoSided && m.HasProperty("_Cull")) m.SetFloat("_Cull", 0f);
+            cache[key] = m;
+            return m;
+        }
+
+        public static Material LitTwoSided(Color c, float smoothness = 0.12f)
+        {
+            string key = "D" + ColorUtility.ToHtmlStringRGBA(c) + smoothness.ToString("0.00");
+            Material m;
+            if (cache.TryGetValue(key, out m) && m != null) return m;
+            m = new Material(Lit(c, smoothness));
+            if (m.HasProperty("_Cull")) m.SetFloat("_Cull", 0f);
+            cache[key] = m;
+            return m;
+        }
+
         /// Self-lit colour for windows, bulbs, beams and sparks (unlit, ignores scene lights).
         public static Material Glow(Color c, bool soft = false)
         {
@@ -276,6 +304,8 @@ namespace GiftHunt
         readonly List<Vector3> v = new List<Vector3>();
         readonly List<int> t = new List<int>();
         readonly List<Color> col = new List<Color>();
+        readonly List<Vector2> uv = new List<Vector2>();
+        bool hasUV;
         readonly string name;
         readonly Transform parent;
         readonly Material mat;
@@ -295,7 +325,22 @@ namespace GiftHunt
             int i = v.Count;
             v.Add(a); v.Add(b); v.Add(c);
             col.Add(k); col.Add(k); col.Add(k);
+            uv.Add(Vector2.zero); uv.Add(Vector2.zero); uv.Add(Vector2.zero);
             t.Add(i); t.Add(i + 1); t.Add(i + 2);
+        }
+
+        /// Textured triangle: ua, ub, uc are the texture coordinates of a, b, c
+        public void TriUV(Vector3 a, Vector3 b, Vector3 c, Vector2 ua, Vector2 ub, Vector2 uc)
+        {
+            Tri(a, b, c, Color.white);
+            int n = uv.Count;
+            uv[n - 3] = ua; uv[n - 2] = ub; uv[n - 1] = uc;
+            hasUV = true;
+        }
+
+        public void QuadUV(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 ua, Vector2 ub, Vector2 uc, Vector2 ud)
+        {
+            TriUV(a, b, c, ua, ub, uc); TriUV(a, c, d, ua, uc, ud);
         }
 
         public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color k) { Tri(a, b, c, k); Tri(a, c, d, k); }
@@ -308,13 +353,14 @@ namespace GiftHunt
             m.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
             m.SetVertices(v);
             m.SetColors(col);
+            if (hasUV) m.SetUVs(0, uv);
             m.SetTriangles(t, 0);
             m.RecalculateNormals();
             m.RecalculateBounds();
             var g = GHMesh.MeshObj(name, parent, m, mat, Vector3.zero, Vector3.one);
             if (collider) g.AddComponent<MeshCollider>().sharedMesh = m;
             Built.Add(g);
-            v.Clear(); t.Clear(); col.Clear();
+            v.Clear(); t.Clear(); col.Clear(); uv.Clear();
         }
     }
 
@@ -391,7 +437,28 @@ namespace GiftHunt
             Make("win", new[] { 523f, 659f, 784f, 1046f, 784f, 1046f }, 0.12f, 0.3f, 2);
             Make("lose", new[] { 523f, 466f, 415f, 349f }, 0.18f, 0.35f, 3);
             Make("click", new[] { 1200f }, 0.03f, 0.04f, 1);
+            UseWingsSounds();
             music.clip = JingleLoop();
+        }
+
+        // The +1 Wings sound set (original sounds, no licence needed) in Resources/SFX replaces the
+        // generated blips where a file is present; the generated ones stay as the fallback.
+        static readonly string[,] WingsSounds =
+        {
+            { "gift", "coin" }, { "star", "ring" }, { "clock", "power_gain" },
+            { "beep", "countdown" }, { "go", "race_go" }, { "tick", "ui_hover" },
+            { "jump", "train_hit" }, { "land", "land" }, { "win", "level_up" },
+            { "finale", "victory" }, { "lose", "deny" }, { "click", "ui_click" },
+            { "unlock", "unlock" }, { "map", "whoosh" }, { "target", "notify" },
+        };
+
+        static void UseWingsSounds()
+        {
+            for (int i = 0; i < WingsSounds.GetLength(0); i++)
+            {
+                var c = Resources.Load<AudioClip>("SFX/" + WingsSounds[i, 1]);
+                if (c != null) clips[WingsSounds[i, 0]] = c;
+            }
         }
 
         public static bool MusicOn

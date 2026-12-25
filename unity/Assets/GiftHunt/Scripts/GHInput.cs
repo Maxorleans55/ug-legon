@@ -86,6 +86,28 @@ namespace GiftHunt
 #endif
         }
 
+        public static bool MapPressed()
+        {
+#if ENABLE_INPUT_SYSTEM
+            var k = Keyboard.current;
+            var g = Gamepad.current;
+            return (k != null && (k.mKey.wasPressedThisFrame || k.tabKey.wasPressedThisFrame)) || (g != null && g.selectButton.wasPressedThisFrame);
+#else
+            return Input.GetKeyDown(KeyCode.M) || Input.GetKeyDown(KeyCode.Tab);
+#endif
+        }
+
+        public static bool NextTargetPressed()
+        {
+#if ENABLE_INPUT_SYSTEM
+            var k = Keyboard.current;
+            var g = Gamepad.current;
+            return (k != null && k.nKey.wasPressedThisFrame) || (g != null && g.buttonNorth.wasPressedThisFrame);
+#else
+            return Input.GetKeyDown(KeyCode.N);
+#endif
+        }
+
         /// Camera turn from keys (Q/E) and the right stick, in "per second" units.
         public static Vector2 LookAxis()
         {
