@@ -10,8 +10,9 @@ namespace GiftHunt
 {
     [Serializable] public class CampusTerrain { public float x0, z0, step; public int nx, nz; public float[] h; }
     [Serializable] public class CampusBuilding { public string n; public float h; public float[] p; }
-    [Serializable] public class CampusRoad { public float w; public float[] p; }
-    [Serializable] public class CampusLandmark { public string key, label; public float x, z; }
+    [Serializable] public class CampusRoad { public float w; public string n; public float[] p; }
+    [Serializable] public class CampusLandmark { public string key, label, src; public float x, z; public bool approx; }
+    [Serializable] public class CampusArea { public string k, n; public float[] p; }
     [Serializable]
     public class CampusData
     {
@@ -21,6 +22,9 @@ namespace GiftHunt
         public CampusRoad[] roads;
         public float[] trees;
         public CampusLandmark[] landmarks;
+        public CampusArea[] areas;
+        public float[] avenue;
+        public string[] missing;
     }
 
     public class GHLegon
@@ -29,6 +33,7 @@ namespace GiftHunt
         public CampusData Data;
         public readonly Dictionary<string, Vector3> Landmarks = new Dictionary<string, Vector3>();
         public readonly Dictionary<string, string> LandmarkNames = new Dictionary<string, string>();
+        public readonly HashSet<string> Approximate = new HashSet<string>();
         public int BuildingCount;
         readonly List<Transform> labels = new List<Transform>();
         readonly List<Vector2[]> rings = new List<Vector2[]>();
@@ -83,10 +88,12 @@ namespace GiftHunt
             Data = data;
             Root = new GameObject("Real Legon").transform;
             Terrain();
+            Areas();
             Buildings();
             Roads();
             Trees();
             Labels();
+            new GHLegonXmas(this).Build();
         }
 
         void Terrain()
@@ -115,6 +122,43 @@ namespace GiftHunt
         static void Up(GHMeshBatch b, Vector3 a, Vector3 c1, Vector3 c2)
         {
             if (Vector3.Cross(c1 - a, c2 - a).y >= 0f) b.Tri(a, c1, c2, Color.white); else b.Tri(a, c2, c1, Color.white);
+        }
+
+        // Sports fields, the oval track, parks and the market, drawn just above the ground from their OpenStreetMap outlines
+        void Areas()
+        {
+            if (Data.areas == null) return;
+            var order = new[] { "park", "market", "stadium", "track", "pitch" };
+            for (int o = 0; o < order.Length; o++)
+            {
+                string kind = order[o];
+                var batch = new GHMeshBatch("Area " + kind, Root, GHMat.Lit(AreaColor(kind), kind == "track" ? 0.05f : 0.08f), false);
+                float lift = 0.05f + o * 0.03f;
+                foreach (var a in Data.areas)
+                {
+                    if (a.k != kind || a.p == null || a.p.Length < 6) continue;
+                    int n = a.p.Length / 2;
+                    var ring = new List<Vector2>(n);
+                    for (int i = 0; i < n; i++) ring.Add(new Vector2(a.p[i * 2], -a.p[i * 2 + 1]));
+                    if (ring.Count > 3 && (ring[0] - ring[ring.Count - 1]).sqrMagnitude < 0.01f) ring.RemoveAt(ring.Count - 1);
+                    var tris = GHMesh.Triangulate(ring);
+                    for (int k = 0; k + 2 < tris.Count; k += 3)
+                        Up(batch, G(ring[tris[k]], lift), G(ring[tris[k + 1]], lift), G(ring[tris[k + 2]], lift));
+                }
+                batch.Flush();
+            }
+        }
+
+        static Color AreaColor(string kind)
+        {
+            switch (kind)
+            {
+                case "pitch": return new Color(0.27f, 0.6f, 0.26f);
+                case "track": return new Color(0.68f, 0.31f, 0.24f);
+                case "stadium": return new Color(0.6f, 0.58f, 0.55f);
+                case "market": return new Color(0.74f, 0.63f, 0.47f);
+                default: return new Color(0.3f, 0.52f, 0.27f);
+            }
         }
 
         void Buildings()
@@ -307,11 +351,13 @@ namespace GiftHunt
                 pos.y = HeightAt(pos.x, pos.z);
                 Landmarks[l.key] = pos;
                 LandmarkNames[l.key] = l.label;
+                if (l.approx) Approximate.Add(l.key);
                 var g = new GameObject("Label " + l.label);
                 g.transform.SetParent(Root, false);
                 g.transform.localPosition = pos + Vector3.up * 30f;
                 var tm = g.AddComponent<TextMesh>();
-                tm.text = l.label;
+                tm.text = l.approx ? l.label + "\n<size=48>approximate location</size>" : l.label;
+                tm.richText = true;
                 tm.font = font;
                 tm.GetComponent<MeshRenderer>().sharedMaterial = font.material;
                 tm.fontSize = 80; tm.characterSize = 0.12f; tm.anchor = TextAnchor.MiddleCenter;

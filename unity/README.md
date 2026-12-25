@@ -3,8 +3,14 @@
 A 3D collect-a-thon in Unity 6 (URP). Run through a snowy Christmas village and then across the
 real University of Ghana campus, finding every gift before the clock runs out.
 
-- **8 levels.** Levels 1–4 are in the Christmas village; levels 5–8 are around Balme Library, the Great Hall,
-  Commonwealth Hall and Akuafo/Legon Hall, built from OpenStreetMap.
+- **12 levels.** Level 1 is in the Christmas village and level 2 is Balme Library on the real campus. Levels 3–5
+  return to the village; levels 6–12 cover the Great Hall, Commonwealth Hall, Akuafo/Legon Hall, the Main Gate and
+  University Avenue, the Night Market, the Athletic Oval and stadium, and the Botanical Gardens, all built from OpenStreetMap.
+- **Christmas on campus.** A Main Gate arch, lamp posts and light strings along University Avenue, a big tree at
+  University Square, Night Market stalls, small lit trees by each landmark, and the real outlines of sports fields,
+  the oval track, parks and the market.
+- **Honest map.** Main Gate and University Square have no single point in OpenStreetMap, so the converter places them
+  from the roads around them. Their labels in the game say "approximate location".
 - **Pickups.** Gifts, golden star gifts (500 points), clocks (+8 seconds), combos up to ×5 and a time bonus.
 - **Controls.** Third-person character (CharacterController) with sprint and stamina, plus a forgiving jump
   (coyote time and jump buffer). It works with keyboard and mouse, a gamepad, or the on-screen joystick on phones.
@@ -28,11 +34,11 @@ Tested parts and known gaps are listed at the end of this file.
 
 ## Real Legon levels need the campus file
 
-Levels 5–8 read `Assets/GiftHunt/Resources/legon-campus.json`. It is produced on GitHub by the workflow
+The campus levels read `Assets/GiftHunt/Resources/legon-campus.json`. It is produced on GitHub by the workflow
 **Update campus data for the Unity game** (Actions tab → that workflow → **Run workflow**). The workflow downloads
 the map from OpenStreetMap and the terrain, runs `tools/unity-campus-data.py`, and commits the file. Pull the
 repository afterwards and copy the folder again. Without the file, the village levels still work and
-levels 5–8 show a short message explaining what to do.
+the campus levels show a short message explaining what to do.
 
 ## Online leaderboard
 
@@ -56,12 +62,13 @@ The touch controls switch on automatically on phones. Android needs the Android 
 
 | File | What it does |
 |---|---|
-| `GHBoot.cs` | starts the game when you press Play |
+| `GHBoot.cs` | starts the game when you press Play and sets 4x anti-aliasing and longer shadows |
 | `GHGame.cs` | the single owner of game state: menus, levels, scoring, pause, results, leaderboard |
 | `GHPlayer.cs`, `GHCharacter.cs` | movement and the blocky elf, with procedural animation (gait, lean, squash and stretch, idle breathing) |
 | `GHCameraRig.cs` | third-person camera with damping, wall avoidance and shake |
 | `GHVillage.cs` | the Christmas village (plaza and tree, house rings, ice lake, fairground, workshop, ice castle, ski slope, windmill, gingerbread lane, archway, pines, mountains, villagers) |
-| `GHLegon.cs` | the real campus from `legon-campus.json` (terrain, buildings, roads, trees, landmark labels) |
+| `GHLegon.cs` | the real campus from `legon-campus.json` (terrain, sports fields and parks, buildings, roads, trees, landmark labels) |
+| `GHLegonXmas.cs` | Christmas on campus: Main Gate arch, University Avenue lights, University Square tree, Night Market stalls, landmark trees |
 | `GHPickup.cs`, `GHVfx.cs` | gifts, stars and clocks, and their effects |
 | `GHUI.cs` + `GHJoystick`, `GHHoldButton`, `GHDragArea` | menus, HUD, radar and touch controls (uGUI, built in code) |
 | `GHCore.cs` | palette (art bible), materials, meshes, level data, sound, scores and progress |

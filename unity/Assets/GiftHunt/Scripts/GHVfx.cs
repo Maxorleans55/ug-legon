@@ -15,12 +15,15 @@ namespace GiftHunt
         static Shader shader;
         static readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { shader = null; mats.Clear(); }
+
         // ------------------------------------------------------------- materials
         static Material Mat(string tex, bool additive)
         {
             string key = tex + (additive ? "+" : "");
             Material m;
-            if (mats.TryGetValue(key, out m)) return m;
+            if (mats.TryGetValue(key, out m) && m != null) return m;
             if (shader == null) shader = Resources.Load<Shader>("GHParticleSoft");
             var t = Resources.Load<Texture2D>("VFX/" + tex);
             if (shader != null && shader.isSupported)

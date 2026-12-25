@@ -68,15 +68,19 @@ namespace GiftHunt
             if (rig == null) rig = cam.gameObject.AddComponent<GHCameraRig>();
             rig.enabled = false;
 
-            foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None))
-                if (l.type == LightType.Directional) { sun = l; break; }
+            sun = RenderSettings.sun;
+            if (sun == null)
+            {
+                var any = FindAnyObjectByType<Light>();
+                if (any != null && any.type == LightType.Directional) sun = any;
+            }
             if (sun == null)
             {
                 sun = new GameObject("Moon / Sun").AddComponent<Light>();
                 sun.type = LightType.Directional;
             }
 
-            if (FindFirstObjectByType<EventSystem>() == null)
+            if (FindAnyObjectByType<EventSystem>() == null)
             {
                 var es = new GameObject("EventSystem", typeof(EventSystem));
 #if ENABLE_INPUT_SYSTEM
@@ -138,6 +142,7 @@ namespace GiftHunt
         // ------------------------------------------------------------- per frame
         void Update()
         {
+            if (ui == null) return;
             float dt = Time.deltaTime, udt = Time.unscaledDeltaTime;
             ui.Tick(udt, cam);
 
@@ -252,7 +257,7 @@ namespace GiftHunt
             ui.Sub("Golden star gifts are worth " + GHLevels.StarPoints + " points. Clocks add " + GHLevels.ClockSeconds + " seconds. Time left at the end becomes bonus points.");
             ui.Sub(isTouch ? "Move with the joystick, tap JUMP to jump and hold RUN to sprint. Drag anywhere else to turn the camera."
                            : "WASD or arrow keys to move, Space to jump, Shift to sprint. Drag with the mouse or press Q/E to turn the camera, scroll to zoom, Esc to pause. A gamepad works too.");
-            ui.Sub("Levels 1 to 4 are in the Christmas village. Levels 5 to 8 move to the real Legon campus, built from OpenStreetMap.");
+            ui.Sub("Levels move between the Christmas village and the real Legon campus, built from OpenStreetMap. Level 2 is Balme Library.");
             ui.Btn("Play", () => StartCoroutine(StartRun(Mathf.Min(GHProgress.Unlocked, GHLevels.All.Length))), true);
             ui.Btn("Back", ShowMenu);
         }
@@ -540,6 +545,7 @@ namespace GiftHunt
                 new KeyValuePair<string, string>("Time bonus (" + Mathf.CeilToInt(timeLeft) + "s)", "+" + bonus.ToString("N0")),
             }, "Total score", runScore.ToString("N0"));
             if (next.real && !def.real) ui.Note("Next: the hunt moves to the real University of Ghana campus.");
+            else if (!next.real && def.real) ui.Note("Next: back to the Christmas village.");
             ui.Btn("Level " + next.id + ": " + next.name, () => StartCoroutine(StartLevel(next.id)), true);
             ui.Btn("Stop and save score", () => { lastRun = Entry(def.id); lastKind = "quit"; lastSubmitted = false; EndLevel(); ShowResult("quit"); });
         }
@@ -571,7 +577,7 @@ namespace GiftHunt
             menuSub = true;
             var r = lastRun;
             ui.Card();
-            ui.Kicker(kind == "finale" ? "ALL 8 LEVELS COMPLETE" : "GIFT HUNT");
+            ui.Kicker(kind == "finale" ? "ALL " + GHLevels.All.Length + " LEVELS COMPLETE" : "GIFT HUNT");
             ui.Title(kind == "finale" ? "You saved Christmas at Legon!" : kind == "gameover" ? "Time's up!" : "Run finished", 34);
             ui.Sub(kind == "finale" ? "Every gift found, in the village and on campus." : (kind == "gameover" ? "You reached level " : "You stopped at level ") + r.level + ".");
             ui.Stats(new List<KeyValuePair<string, string>>(), "Score", r.score.ToString("N0"));
