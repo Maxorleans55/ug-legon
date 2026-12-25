@@ -29,7 +29,7 @@ LANDMARKS = [
     ("windmill", "Jean Nelson Aka Hall", "name", r"nelson\s*aka"),
     ("gingerbread", "Elizabeth Frances Sey Hall", "name", r"frances\s*sey|e\.?\s*f\.?\s*sey"),
     ("archway", "Main Gate", "name", r"main\s*gate|okponglo"),
-    ("avenue", "University Avenue", "road", r"university\s+avenue"),
+    ("avenue", "University Avenue", "road", r"university\s+avenue|j\.?\s*b\.?\s*danquah"),
     ("square", "University Square", "name", r"university\s+square"),
     ("cafeteria", "Central Cafeteria", "name", r"central\s+cafeteria"),
     ("oval", "Athletic Oval", "oval", r"athletic|\boval\b"),
@@ -42,7 +42,9 @@ DRIVE = {"trunk", "primary", "secondary", "tertiary", "unclassified", "residenti
 
 # Places that OpenStreetMap does not name, derived from published descriptions of the campus.
 # Each one is marked "approx" with the reference it follows.
-REF_MAIN_GATE = "UG: Main Gate is opposite the Legon Police Station on the N4; JQB is close to the main entrance"
+REF_MAIN_GATE = "UG: the main boulevard (J.B. Danquah Avenue) runs from the main gate; the gate is on the N4, opposite the Legon Police Station"
+AVENUE_RX = re.compile(r"university\s+avenue|j\.?\s*b\.?\s*danquah", re.I)
+N4_RX = re.compile(r"rawlings|liberation|dodowa", re.I)
 REF_AVENUE = "UG profile: from the main gate, University Avenue extends to Commonwealth Hall on Legon Hill"
 REF_SQUARE = "UG profile: mid-way along the avenue, the University Square is overlooked by the Balme Library"
 AREA_KINDS = {"stadium", "track", "pitch", "park", "garden", "sports_centre"}
@@ -238,8 +240,57 @@ def find_landmarks(els, named):
     return found, missing
 
 
-def road_graph(els):
-    """Graph of drivable roads; nodes are shared coordinates."""
+def way_points(els, rx):
+    pts = []
+    for el in els:
+        t = el.get("tags") or {}
+        if el.get("type") == "way" and t.get("highway") and rx.search(t.get("name", "")) and el.get("geometry"):
+            pts += [project(p["lat"], p["lon"]) for p in el["geometry"]]
+    return pts
+
+
+def gate_at_avenue_end(els):
+    """The main gate: where the main boulevard (J.B. Danquah Avenue) meets the N4."""
+    av, n4 = way_points(els, AVENUE_RX), way_points(els, N4_RX)
+    if not av or not n4:
+        return None
+    d, x, z = min((math.hypot(ax - nx, az - nz), ax, az) for ax, az in av for nx, nz in n4)
+    if d > 60:
+        return None
+    return {"key": "archway", "label": "Main Gate", "x": r1(x), "z": r1(z), "approx": True,
+            "src": f"where J.B. Danquah Avenue meets the N4 ({d:.0f} m apart); {REF_MAIN_GATE}"}
+
+
+def main_gate(els, jx, jz):
+    """Where a campus road meets the N4 (mapped as a trunk road) nearest JQB; snapped to a mapped gate within 80 m."""
+    trunk, local = set(), set()
+    for el in els:
+        t = el.get("tags") or {}
+        hw = t.get("highway")
+        if el.get("type") != "way" or hw not in DRIVE or not el.get("geometry"):
+            continue
+        keys = {(round(x, 1), round(z, 1)) for x, z in (project(p["lat"], p["lon"]) for p in el["geometry"])}
+        (trunk if hw in ("trunk", "primary") and t.get("name") else local).update(keys)
+    joins = trunk & local
+    if not joins:
+        return None
+    jxz = min(joins, key=lambda k: (k[0] - jx) ** 2 + (k[1] - jz) ** 2)
+    d = math.hypot(jxz[0] - jx, jxz[1] - jz)
+    if d > 600:
+        return None
+    x, z, how = jxz[0], jxz[1], f"junction of a campus road with the N4 nearest JQB ({d:.0f} m)"
+    for el in els:
+        t = el.get("tags") or {}
+        if el.get("type") == "node" and t.get("barrier") == "gate":
+            gx, gz = project(el["lat"], el["lon"])
+            if math.hypot(gx - jxz[0], gz - jxz[1]) < 80:
+                x, z, how = gx, gz, f"osm:node/{el.get('id')} gate at the N4 junction nearest JQB ({d:.0f} m)"
+                break
+    return {"key": "archway", "label": "Main Gate", "x": r1(x), "z": r1(z), "approx": True, "src": f"{how}; {REF_MAIN_GATE}"}
+
+
+def road_graph(els, prefer=None):
+    """Graph of drivable roads; nodes are shared coordinates. Roads whose name matches prefer cost less."""
     adj = {}
     for el in els:
         t = el.get("tags") or {}
@@ -247,8 +298,9 @@ def road_graph(els):
             continue
         pts = [project(p["lat"], p["lon"]) for p in el["geometry"]]
         keys = [(round(x, 1), round(z, 1)) for x, z in pts]
+        cost = 0.4 if prefer and prefer.search(t.get("name", "")) else 1.0
         for a, b in zip(keys, keys[1:]):
-            d = math.hypot(a[0] - b[0], a[1] - b[1])
+            d = math.hypot(a[0] - b[0], a[1] - b[1]) * cost
             adj.setdefault(a, []).append((b, d))
             adj.setdefault(b, []).append((a, d))
     return adj
@@ -284,21 +336,13 @@ def derive_unnamed(els, landmarks, missing):
     """Place the Main Gate, University Avenue and University Square from published descriptions."""
     by = {l["key"]: l for l in landmarks}
     route = []
-    if "archway" in missing and "jqb" in by:
-        jx, jz = by["jqb"]["x"], by["jqb"]["z"]
-        gates = []
-        for el in els:
-            t = el.get("tags") or {}
-            if el.get("type") == "node" and t.get("barrier") == "gate":
-                x, z = project(el["lat"], el["lon"])
-                gates.append((math.hypot(x - jx, z - jz), x, z, el.get("id")))
-        if gates:
-            d, x, z, gid = min(gates)
-            if d < 600:
-                g = {"key": "archway", "label": "Main Gate", "x": r1(x), "z": r1(z), "approx": True,
-                     "src": f"osm:node/{gid} gate nearest JQB ({d:.0f} m); {REF_MAIN_GATE}"}
-                landmarks.append(g); missing.remove("archway"); by["archway"] = g
-    adj = road_graph(els)
+    if "archway" in missing:
+        g = gate_at_avenue_end(els)
+        if not g and "jqb" in by:
+            g = main_gate(els, by["jqb"]["x"], by["jqb"]["z"])
+        if g:
+            landmarks.append(g); missing.remove("archway"); by["archway"] = g
+    adj = road_graph(els, AVENUE_RX)
     if "archway" in by and "fairground" in by and adj:
         a = nearest_node(adj, by["archway"]["x"], by["archway"]["z"])
         b = nearest_node(adj, by["fairground"]["x"], by["fairground"]["z"])
