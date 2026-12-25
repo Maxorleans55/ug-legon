@@ -5,7 +5,10 @@ into one compact file for the Unity game: unity/Assets/GiftHunt/Resources/legon-
 Everything is in metres, centred on the campus (x = east, z = south, like the web app).
 Map data (c) OpenStreetMap contributors, ODbL. Terrain: AWS Terrain Tiles (Terrarium).
 
-Usage: python3 tools/unity-campus-data.py [ug-osm.json] [terrain-dir] [output.json]
+Usage: python3 tools/unity-campus-data.py [ug-osm.json] [terrain-dir] [output.json] [ug-osm-landmarks.json]
+
+Every landmark records the OpenStreetMap feature it came from in "src". A landmark that cannot be found
+is listed in "missing" instead of being placed by guesswork.
 """
 import json, math, os, re, sys
 
@@ -16,17 +19,25 @@ TERRAIN_STEP = 12.0               # metres between terrain samples
 TERRAIN_EXAG = 1.3                # gentle exaggeration so Legon Hill reads
 
 LANDMARKS = [
-    ("balme", "Balme Library", r"balme"),
-    ("greathall", "The Great Hall", r"great\s*hall"),
-    ("icelake", "Legon Hall", r"^legon\s+hall"),
-    ("fairground", "Commonwealth Hall", r"commonwealth"),
-    ("workshop", "Akuafo Hall", r"akuafo"),
-    ("icecastle", "Volta Hall", r"volta\s+hall"),
-    ("skislope", "Mensah Sarbah Hall", r"sarbah"),
-    ("windmill", "Jean Nelson Aka Hall", r"nelson\s*aka"),
-    ("gingerbread", "Elizabeth Frances Sey Hall", r"frances\s*sey|e\.?\s*f\.?\s*sey"),
-    ("archway", "Main Gate", r"main\s*gate|okponglo"),
+    ("balme", "Balme Library", "name", r"balme"),
+    ("greathall", "The Great Hall", "name", r"great\s*hall"),
+    ("icelake", "Legon Hall", "name", r"^legon\s+hall"),
+    ("fairground", "Commonwealth Hall", "name", r"commonwealth|vandal\s*city"),
+    ("workshop", "Akuafo Hall", "name", r"akuafo"),
+    ("icecastle", "Volta Hall", "name", r"volta\s+hall"),
+    ("skislope", "Mensah Sarbah Hall", "name", r"sarbah"),
+    ("windmill", "Jean Nelson Aka Hall", "name", r"nelson\s*aka"),
+    ("gingerbread", "Elizabeth Frances Sey Hall", "name", r"frances\s*sey|e\.?\s*f\.?\s*sey"),
+    ("archway", "Main Gate", "name", r"main\s*gate|okponglo"),
+    ("avenue", "University Avenue", "road", r"university\s+avenue"),
+    ("square", "University Square", "name", r"university\s+square"),
+    ("cafeteria", "Central Cafeteria", "name", r"central\s+cafeteria"),
+    ("oval", "Athletic Oval", "oval", r"athletic|\boval\b"),
+    ("market", "Night Market", "market", r"night\s*market"),
+    ("stadium", "University of Ghana Sports Stadium", "stadium", r"stadium"),
+    ("gardens", "Botanical Gardens", "name", r"botanical"),
 ]
+AREA_KINDS = {"stadium", "track", "pitch", "park", "garden", "sports_centre"}
 ROAD_W = {"trunk": 14, "primary": 12, "secondary": 10, "tertiary": 8, "unclassified": 7, "residential": 6, "service": 4.5,
           "living_street": 5, "pedestrian": 5, "footway": 2.2, "path": 1.8, "cycleway": 2, "steps": 2, "track": 3}
 
@@ -151,6 +162,74 @@ def metres_at(tiles, zoom, lat, lon):
     return (v(ix, iy) * (1 - ax) + v(ix + 1, iy) * ax) * (1 - ay) + (v(ix, iy + 1) * (1 - ax) + v(ix + 1, iy + 1) * ax) * ay
 
 
+def feature_points(el):
+    """Position and size of an OSM element: largest outer ring centroid, a node, or the middle of a line."""
+    if el.get("type") == "node" and "lat" in el:
+        x, z = project(el["lat"], el["lon"])
+        return x, z, 0.0
+    rs = rings(el)
+    if rs:
+        big = max(rs, key=area)
+        c = centroid(big)
+        return c[0], c[1], area(big)
+    geom = el.get("geometry") or []
+    if el.get("type") == "relation":
+        geom = [p for m in el.get("members", []) for p in (m.get("geometry") or [])]
+    pts = [project(p["lat"], p["lon"]) for p in geom if "lat" in p]
+    if not pts:
+        return None
+    length = sum(math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]) for i in range(1, len(pts)))
+    mid = pts[len(pts) // 2]
+    return mid[0], mid[1], length
+
+
+def find_landmarks(els, named):
+    """Match every landmark to a real OpenStreetMap feature; return (landmarks, missing keys)."""
+    annex = re.compile(r"annex|extension|block\s+[a-z]\b", re.I)
+    found, missing = [], []
+    for key, label, how, pattern in LANDMARKS:
+        rx = re.compile(pattern, re.I)
+        cands = []
+        for el in els:
+            t = el.get("tags") or {}
+            name = t.get("name", "")
+            if how == "road":
+                ok = bool(t.get("highway")) and bool(rx.search(name))
+            elif how == "oval":
+                ok = t.get("leisure") == "track" or (bool(rx.search(name)) and bool(t.get("leisure") or t.get("landuse")))
+            elif how == "stadium":
+                ok = t.get("leisure") == "stadium" or (bool(rx.search(name)) and "accra sports" not in name.lower())
+            elif how == "market":
+                ok = bool(rx.search(name))
+            else:
+                ok = bool(name) and bool(rx.search(name))
+            if not ok:
+                continue
+            fp = feature_points(el)
+            if not fp or not near(fp[0], fp[1]):
+                continue
+            if how == "road":
+                tier = 0
+            elif t.get("building") or t.get("leisure") == "stadium" or t.get("leisure") == "track":
+                tier = 0
+            elif t.get("leisure") or t.get("landuse") or t.get("amenity"):
+                tier = 1
+            elif el.get("type") == "node":
+                tier = 2
+            else:
+                tier = 3
+            score = (1 if annex.search(name) else 0, tier, -fp[2])
+            cands.append((score, fp, el, name))
+        if cands:
+            cands.sort(key=lambda c: c[0])
+            _, fp, el, name = cands[0]
+            found.append({"key": key, "label": label, "x": r1(fp[0]), "z": r1(fp[1]),
+                          "src": f"osm:{el.get('type')}/{el.get('id')}" + (f" {name}" if name else "")})
+        else:
+            missing.append(key)
+    return found, missing
+
+
 def r1(v):
     return round(v, 1)
 
@@ -163,6 +242,12 @@ def main():
         print(f"{src} not found; nothing to convert")
         return 0
     els = json.load(open(src)).get("elements", [])
+    extra = sys.argv[4] if len(sys.argv) > 4 else "ug-osm-landmarks.json"
+    if os.path.exists(extra):
+        seen = {(e.get("type"), e.get("id")) for e in els}
+        more = [e for e in json.load(open(extra)).get("elements", []) if (e.get("type"), e.get("id")) not in seen]
+        els = els + more
+        print(f"Added {len(more)} elements from {extra}")
 
     buildings, named = [], []
     min_x = min_z = math.inf
@@ -197,7 +282,10 @@ def main():
         pts = [p for p in pts if near(*p)]
         if len(pts) < 2:
             continue
-        roads.append({"w": w, "p": [r1(v) for xz in pts for v in xz]})
+        road = {"w": w, "p": [r1(v) for xz in pts for v in xz]}
+        if t.get("name"):
+            road["n"] = t["name"]
+        roads.append(road)
 
     trees = []
     for el in els:
@@ -207,22 +295,17 @@ def main():
             if near(x, z):
                 trees += [r1(x), r1(z)]
 
-    landmarks = []
-    annex = re.compile(r"annex|extension|block\s+[a-z]\b", re.I)
-    for key, label, pattern in LANDMARKS:
-        rx = re.compile(pattern, re.I)
-        hits = sorted([n for n in named if rx.search(n["name"])], key=lambda n: (1 if annex.search(n["name"]) else 0, -n["area"]))
-        if not hits and key == "archway":
-            for el in els:
-                t = el.get("tags") or {}
-                if el.get("type") == "node" and t.get("barrier") == "gate" and t.get("name") and rx.search(t["name"]):
-                    x, z = project(el["lat"], el["lon"])
-                    if near(x, z):
-                        hits = [{"x": x, "z": z}]
-                        break
-        if hits:
-            landmarks.append({"key": key, "label": label, "x": r1(hits[0]["x"]), "z": r1(hits[0]["z"])})
+    areas = []
+    for el in els:
+        t = el.get("tags") or {}
+        kind = t.get("leisure") if t.get("leisure") in AREA_KINDS else ("market" if t.get("amenity") == "marketplace" else None)
+        if not kind:
+            continue
+        for ring in rings(el):
+            if len(ring) >= 3 and area(ring) >= 50 and near(*centroid(ring)):
+                areas.append({"k": kind, "n": t.get("name", ""), "p": [r1(v) for xz in ring for v in xz]})
 
+    landmarks, missing = find_landmarks(els, named)
     if not math.isfinite(min_x):
         min_x = min_z = -500
         max_x = max_z = 500
@@ -253,12 +336,16 @@ def main():
         "roads": roads,
         "trees": trees,
         "landmarks": landmarks,
+        "areas": areas,
+        "missing": missing,
     }
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     with open(out, "w") as f:
         json.dump(data, f, separators=(",", ":"))
     print(f"Wrote {out}: {len(buildings)} buildings, {len(roads)} roads, {len(trees)//2} trees, "
-          f"{len(landmarks)} landmarks, terrain {nx}x{nz}{' (flat)' if not tiles else ''}, {os.path.getsize(out)//1024} KB")
+          f"{len(landmarks)} landmarks, {len(areas)} areas, terrain {nx}x{nz}{' (flat)' if not tiles else ''}, {os.path.getsize(out)//1024} KB")
+    if missing:
+        print("Not found in OpenStreetMap: " + ", ".join(missing))
     return 0
 
 

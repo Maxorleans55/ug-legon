@@ -6,9 +6,11 @@ name: Update campus data for the Unity game
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "unity-campus-world"]
     paths:
       - "tools/unity-campus-data.py"
+      - "tools/fetch-osm-landmarks.sh"
+      - "tools/test/campus_fixture.py"
       - ".github/workflows/unity-campus-data.yml"
   workflow_dispatch:
   schedule:
@@ -32,15 +34,22 @@ jobs:
         run: bash tools/fetch-osm.sh
         timeout-minutes: 8
 
+      - name: Download named campus landmarks (OpenStreetMap)
+        run: bash tools/fetch-osm-landmarks.sh
+        timeout-minutes: 6
+
       - name: Download real terrain (open elevation tiles)
         run: bash tools/fetch-terrain.sh
         continue-on-error: true
         timeout-minutes: 4
 
+      - name: Test the converter
+        run: python3 tools/test/campus_fixture.py
+
       - name: Convert for Unity
         run: |
           python3 -m pip install --quiet pillow
-          python3 tools/unity-campus-data.py ug-osm.json terrain unity/Assets/GiftHunt/Resources/legon-campus.json
+          python3 tools/unity-campus-data.py ug-osm.json terrain unity/Assets/GiftHunt/Resources/legon-campus.json ug-osm-landmarks.json
 
       - name: Commit the new data
         run: |
