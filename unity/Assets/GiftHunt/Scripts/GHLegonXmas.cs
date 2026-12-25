@@ -192,7 +192,10 @@ namespace GiftHunt
         {
             Vector3 sq;
             if (!Landmark("square", out sq)) return;
-            var p = Clear(sq);
+            // past the far end of the square's pool, away from the library
+            Vector3 balme, dir = Vector3.forward;
+            if (Landmark("balme", out balme)) { dir = sq - balme; dir.y = 0f; if (dir.sqrMagnitude < 1f) dir = Vector3.forward; }
+            var p = Clear(sq + dir.normalized * 38f);
             var t = new GameObject("University Square Christmas tree").transform;
             t.SetParent(root, false);
             t.position = p;

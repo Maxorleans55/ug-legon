@@ -22,6 +22,14 @@ namespace GiftHunt
         readonly List<FloatText> floats = new List<FloatText>();
         float bigTimer;
         public InputField NameField;
+        public Action OnMap, OnNextTarget;
+        GameObject mapBtn, nextBtn;
+        Text keysText;
+        bool mapButtons;
+
+        public RectTransform RadarRect { get { return radar; } }
+        public Font UIFont { get { return font; } }
+        public Sprite CircleSprite { get { return circle; } }
 
         static readonly Color CardTop = new Color(0.055f, 0.11f, 0.25f, 0.97f);
         static readonly Color Gold = new Color(0.95f, 0.82f, 0.48f);
@@ -95,10 +103,19 @@ namespace GiftHunt
             pb.GetComponent<Image>().sprite = circle;
             pauseBtn = pb.gameObject;
 
+            // ---- campus map and next-landmark buttons (real Legon levels)
+            var mb = Button(Root, "Map", () => { if (OnMap != null) OnMap(); }, false, 18);
+            Anchor(mb, new Vector2(1f, 1f), new Vector2(-46, -114), new Vector2(64, 48));
+            mapBtn = mb.gameObject;
+            var nb = Button(Root, "Next", () => { if (OnNextTarget != null) OnNextTarget(); }, false, 16);
+            Anchor(nb, new Vector2(1f, 1f), new Vector2(-46, -170), new Vector2(64, 44));
+            nextBtn = nb.gameObject;
+            mapBtn.SetActive(false); nextBtn.SetActive(false);
+
             // ---- keyboard hint (bottom centre, desktop)
             var kh = Panel("Keys", Root, new Color(0.024f, 0.047f, 0.12f, 0.6f), rounded);
-            Anchor(kh, new Vector2(0.5f, 0f), new Vector2(0, 30), new Vector2(860, 36));
-            var kt = Label(kh, "WASD / arrows move  ·  Space jump  ·  Shift sprint  ·  drag or Q/E turn the camera  ·  scroll zoom  ·  Esc pause", 15, new Color(0.8f, 0.85f, 0.95f), FontStyle.Normal);
+            Anchor(kh, new Vector2(0.5f, 0f), new Vector2(0, 30), new Vector2(980, 36));
+            var kt = keysText = Label(kh, "WASD / arrows move  ·  Space jump  ·  Shift sprint  ·  drag or Q/E turn the camera  ·  scroll zoom  ·  Esc pause", 15, new Color(0.8f, 0.85f, 0.95f), FontStyle.Normal);
             Stretch(kt.rectTransform); kt.alignment = TextAnchor.MiddleCenter;
             keysHint = kh.gameObject;
 
@@ -278,7 +295,17 @@ namespace GiftHunt
             keysHint.SetActive(playing && !isTouch);
             touch.SetActive(playing && isTouch);
             dragArea.SetActive(playing);
+            mapBtn.SetActive(playing && mapButtons);
+            nextBtn.SetActive(playing && mapButtons);
             if (!playing) { big.text = ""; bigSmall.text = ""; }
+        }
+
+        public void MapButtons(bool on)
+        {
+            mapButtons = on;
+            mapBtn.SetActive(on && hud.activeSelf);
+            nextBtn.SetActive(on && hud.activeSelf);
+            keysText.text = "WASD / arrows move  ·  Space jump  ·  Shift sprint  ·  drag or Q/E turn the camera  ·  scroll zoom" + (on ? "  ·  M map  ·  N next landmark" : "") + "  ·  Esc pause";
         }
 
         public void Hud(int level, int got, int total, float timeLeft, int score, int combo, bool comboOn, float stam, bool low)
