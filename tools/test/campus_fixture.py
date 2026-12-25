@@ -23,7 +23,8 @@ main = {"elements": [
     sq(9, -0.0049, 0.0003, 0.0002, {"building": "university", "name": "James Quartey Building, JQB"}),
     line(15, [(-0.0045, -0.002), (-0.0045, 0.0), (-0.0045, 0.002)], {"highway": "trunk", "name": "J.J. Rawlings Avenue"}),
     sq(13, 0.0014, -0.0002, 0.0004, {"building": "dormitory", "name": "Commonwealth Hall"}),
-    sq(6, -0.003, 0.002, 0.0008, {"leisure": "track", "name": "Athletics track"}),
+    sq(6, -0.003, 0.002, 0.0008, {"leisure": "track", "name": "Athletic Oval"}),
+    sq(17, 0.008, 0.008, 0.0030, {"leisure": "track"}),
     sq(7, 0.006, 0.000, 0.0003, {"building": "dormitory", "name": "Akuafo Hall Annex A"}),
     line(8, [(0.007, -0.002), (0.007, 0.004)], {"highway": "residential", "name": "Akuafo Road"}),
 ]}
@@ -49,7 +50,7 @@ with tempfile.TemporaryDirectory() as d:
         "University Avenue is J.B. Danquah Avenue": "Danquah" in lm["avenue"]["src"] and not lm["avenue"].get("approx"),
         "avenue route follows the boulevard to Commonwealth Hall": len(data["avenue"]) == 10,
         "University Square placed next to Balme Library": lm["square"].get("approx") and abs(lm["square"]["x"] - lm["balme"]["x"]) < 60,
-        "athletic oval found from leisure=track": lm["oval"]["src"].startswith("osm:way/6"),
+        "athletic oval prefers the named track over a bigger unnamed one": lm["oval"]["src"].startswith("osm:way/6"),
         "stadium found in the landmark file": lm["stadium"]["src"].startswith("osm:way/10"),
         "gardens found": lm["gardens"]["src"].startswith("osm:way/11"),
         "main gate is where the avenue meets the N4": "Danquah Avenue meets the N4" in lm["archway"]["src"] and lm["archway"]["z"] > 480,

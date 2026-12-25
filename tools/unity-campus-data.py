@@ -228,7 +228,8 @@ def find_landmarks(els, named):
                 tier = 2
             else:
                 tier = 3
-            score = (1 if annex.search(name) else 0, tier, -fp[2])
+            named_match = 0 if rx.search(name) else 1
+            score = (1 if annex.search(name) else 0, named_match, tier, -fp[2])
             cands.append((score, fp, el, name))
         if cands:
             cands.sort(key=lambda c: c[0])
