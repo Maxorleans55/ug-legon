@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Downloads University of Ghana (Legon) map data from OpenStreetMap via the Overpass API
-# and saves it as ug-osm.json for the "Real Legon" mode.
+# and saves it as ug-osm.json for the campus map.
 # Map data © OpenStreetMap contributors, ODbL — https://www.openstreetmap.org/copyright
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -35,7 +35,7 @@ run_query() {
   for ep in "${ENDPOINTS[@]}"; do
     for attempt in 1 2; do
       echo "Overpass: $ep (attempt $attempt)"
-      if curl -sS --fail --ipv4 --connect-timeout 15 --max-time 100 -H "User-Agent: ug-legon-christmas-3d (GitHub Actions)" \
+      if curl -sS --fail --ipv4 --connect-timeout 15 --max-time 100 -H "User-Agent: ug-legon-ops (GitHub Actions)" \
            --data-urlencode "data=$query" "$ep" -o "$out"; then
         return 0
       fi
@@ -51,7 +51,7 @@ echo "Campus-area query: $n buildings"
 if [ "${n:-0}" -ge 50 ]; then
   mv /tmp/ug-osm-area.json ug-osm.json
 else
-  run_query "$BBOX_QUERY" /tmp/ug-osm-bbox.json || { echo "Overpass download failed; the site will fetch live instead."; exit 0; }
+  run_query "$BBOX_QUERY" /tmp/ug-osm-bbox.json || { echo "Overpass download failed; no campus map data was saved."; exit 0; }
   n=$(count_buildings /tmp/ug-osm-bbox.json)
   echo "Bounding-box query: $n buildings"
   [ "${n:-0}" -gt 0 ] && mv /tmp/ug-osm-bbox.json ug-osm.json

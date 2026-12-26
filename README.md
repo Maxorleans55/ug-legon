@@ -1,214 +1,311 @@
+<a id="menu"></a>
+<p align="center"><img src="unity/docs/gameplay.webp" width="100%" alt="Legon Ops: the main menu over the campus, then mission 1. The player aims, takes down four soldiers near University Square, earns a UAV and reloads."></p>
+
+<p align="center"><b>UNIVERSITY OF GHANA, LEGON</b></p>
+<h1 align="center">Legon Ops</h1>
+<p align="center">A first-person shooter on the real campus, built from OpenStreetMap.<br>Clear the waves, hold the zones, take back Legon.</p>
+
+<p align="center"><a href="#briefing"><img src="unity/docs/buttons/play.svg" alt="Play" width="330"></a></p>
 <p align="center">
-  <img src="assets/brand/logo-mark.svg" alt="Christmas at Legon logo" width="120">
+<a href="#missions"><img src="unity/docs/buttons/missions.svg" alt="Missions" height="42"></a>
+<a href="#weapons"><img src="unity/docs/buttons/weapons.svg" alt="Weapons" height="42"></a>
+<a href="#controls"><img src="unity/docs/buttons/controls.svg" alt="Controls" height="42"></a>
+<a href="#install"><img src="unity/docs/buttons/install.svg" alt="Install" height="42"></a>
 </p>
 
-<h1 align="center">Christmas at Legon</h1>
-
-<p align="center">
-  A 3D Christmas experience for the web, Android and iOS: a snowy Christmas village, Santa's Village,<br>
-  and the real University of Ghana, Legon campus built from open data.
-</p>
-
-<p align="center">
-  <a href="http://alive-school.me/ug-legon/"><b>Open the live site</b></a> ·
-  <a href="../../releases/tag/android-latest">Android app</a> ·
-  <a href="../../releases/tag/ios-latest">iOS build</a>
-</p>
-
-> **Not affiliated with the University of Ghana.** This is an independent, non-commercial fan project by students.
+<p align="center"><sub>Made with Unity 6 (URP). The pictures on this page are recreations, drawn from the game's own campus map, gun models, numbers and screen text. They are not screenshots, so small details differ.<br>Independent student project, not affiliated with the University of Ghana.</sub></p>
 
 ---
 
-## Contents
-- [Features](#features)
-- [Legon Ops (Unity)](#-legon-ops-unity)
-- [Controls](#controls)
-- [Get the app](#get-the-app)
-- [Run it locally](#run-it-locally)
-- [How it's built](#how-its-built)
-- [Project structure](#project-structure)
-- [Deployment](#deployment)
-- [Credits & licences](#credits--licences)
-- [Roadmap](#roadmap)
+<a id="briefing"></a>
+## ▶ Briefing
 
-## Features
+Soldiers have taken the University of Ghana campus. You have a rifle, a shotgun, a sidearm and three grenades.
 
-### 🎄 Christmas Village
-An animated winter valley: a Gothic cathedral, an alpine clock tower, a Christmas tree square, an ice lake with skaters, a fairground with a Ferris wheel, Santa's workshop, an ice castle, a ski slope with a chairlift, a windmill and reindeer ranch, a gingerbread carousel, a steam train circling the town, Santa's sleigh, aurora, fireworks and falling snow. Nearly 200 villagers go about their day. You can change the greeting on the archway with **💌 Arch Banner**.
+1. **You start roughly 60 to 85 metres from the target.** The gold marker shows the way, and the radar shows the real campus map.
+2. **Waves come in.** Clear one and you get five seconds before the next.
+3. **Some missions end with a zone.** Stand inside the gold ring until the timer runs out. Reinforcements keep coming.
+4. **Finish a mission to unlock the next.** Your best score for each one is saved on your computer.
 
-### 🗺 Real Legon
-Switches to the **real University of Ghana campus**, rebuilt in 3D from open data:
-- **Real hills** from open elevation data. Legon Hill and the Great Hall sit up high.
-- **Every mapped building** from OpenStreetMap, with white walls, louvred windows and UG-style **terracotta hipped roofs**.
-- **Real roads** with lane markings, paved footpaths, parks, pitches and thousands of **shade trees and palms**.
-- **Traffic and people:** cars (plenty of taxis) drive the campus roads and students walk the paths.
-- **Landmarks and halls:** labels for Balme Library, the Great Hall and the halls of residence; the dock buttons fly to their real positions.
-- **☀️ Day / 🌙 Night:** a sunny Accra day, or a snowy Christmas night with lit windows and street lights.
-- **📷 Real photos:** flying to a landmark shows freely licensed photos of it from Wikimedia Commons, with the photographer and licence credited.
+<p align="center"><img src="unity/docs/hold-the-zone.jpg" width="80%" alt="The Main Gate zone: a gold ring on the road with a tall beam of light, and the message Get to the zone"></p>
 
-### 🎅 Santa's Village
-Opens [**Santa Is Coming**](https://github.com/Puppo/santa-is-coming) by Luca Del Puppo inside the app: Santa's village with camera tours, a sleigh test flight, animated reindeer and elves, and a Christmas jukebox. Use the **🎅 Santa's Village** button, or fly to **Santa's Workshop** and tap **Enter Santa's Village**. The Christmas village pauses while it's open.
+### Staying alive
 
-### 🤖 Legon AI Guide
-Tap **AI Guide** (the gold button) to get a tour guide who:
-- **Walks you through** the Christmas village (11 stops) or the real campus (Balme Library, the Great Hall and the halls). The camera flies stop by stop, with spoken narration, captions and back / pause / next / end controls.
-- **Takes you anywhere:** *"take me to Commonwealth Hall"*, *"show me the fairground"*. It switches between the village and Real Legon by itself when needed.
-- **Tells you about places:** *"what is Balme Library?"*
-- **Controls the app:** *"switch to night"*, *"fireworks"*, *"open Santa's Village"*, *"bird's-eye view"*.
-- **Listens and speaks:** type or tap the microphone; answers are read aloud (toggle with the speaker icon). This uses the browser's built-in speech features where available.
+| On the screen | What it means |
+|---|---|
+| **Red bar near the crosshair** | the direction you are being shot from |
+| **Red screen** | you are hurt. Stay out of fire for 4 seconds and your health comes back |
+| **Red dots on the radar** | enemies who fired in the last 2 seconds, or are within 20 metres |
+| **`UAV ONLINE`** | 3 kills without dying. Every enemy shows on the radar for 25 seconds |
+| **Spinning box** | a dropped ammo crate, or a white medkit worth 50 health |
 
-The built-in guide runs entirely in the app (free, works offline). Optionally, connect it to Claude for open-ended questions; see [AI Guide: optional Claude connection](#ai-guide-optional-claude-connection).
+### Scoring
 
-### 🎮 Legon Ops (Unity)
+| | Points |
+|---|---|
+| Hostile down | 100 |
+| Headshot kill | 150 |
+| End bonus | 5 for each point of health left, and 10 for each percent of accuracy |
 
-<a href="unity/README.md"><img src="unity/docs/gameplay.webp" alt="Legon Ops: main menu, then a fight near University Square" width="100%"></a>
+<p align="center"><a href="#missions"><img src="unity/docs/buttons/missions.svg" alt="Missions" height="42"></a></p>
 
-A Unity 6 first-person shooter in [`unity/`](unity/README.md), fought across the real Legon campus built from the same OpenStreetMap data. **[Open its page to pick a mission](unity/README.md).**
-- **8 missions** at real places: Balme Library, the Great Hall, the halls, the Main Gate, the Night Market, the Athletic Oval and the Botanical Gardens
-- **Three weapons and grenades**, with aim down sights and recoil
-- **Enemy soldiers** who react, take turns to shoot and can be hit in the head, body or legs
-- Sprint, crouch and slide; a UAV after 3 kills; ammo and medkit drops; a radar with the real campus map
-- A newer version is being built in Unreal Engine at [Legon-Opps](https://github.com/Maxorleans55/Legon-Opps)
+---
 
-### ✨ Everywhere
-- An **animated logo intro** that starts the moment the app opens (tap to skip).
-- **Fits every screen:** phones (portrait and landscape), tablets and desktops, with touch controls and notch-safe spacing.
-- **Installable** on Android, iPhone/iPad (Home Screen) and desktop (Chrome/Edge).
+<a id="missions"></a>
+## Missions
 
+Pick a mission to open its briefing. The gold dot is the target, a gold ring means there is a zone to hold, and the red dashed line is the edge of the battlefield.
+
+<a id="mission-1"></a>
+<details open>
+<summary><b>1. &nbsp;Library Siege</b> &nbsp;·&nbsp; Balme Library</summary>
+<br>
+<table><tr>
+<td width="300"><img src="unity/docs/maps/mission-1.png" width="280" alt="Map of mission 1 around Balme Library"></td>
+<td>
+<b>Hostiles have taken the area around the Balme Library. Clear them out.</b><br><br>
+<b>Place:</b> Balme Library<br>
+<b>Waves:</b> 2 (4, then 6 hostiles)<br>
+<b>Objective:</b> clear every wave<br>
+<b>Enemy accuracy:</b> 80%<br><br>
+<b>Mission complete?</b> <a href="#mission-2">Mission 2: Hill Assault →</a>
+</td>
+</tr></table>
+</details>
+
+<a id="mission-2"></a>
+<details>
+<summary><b>2. &nbsp;Hill Assault</b> &nbsp;·&nbsp; The Great Hall</summary>
+<br>
+<table><tr>
+<td width="300"><img src="unity/docs/maps/mission-2.png" width="280" alt="Map of mission 2 around The Great Hall"></td>
+<td>
+<b>Push up Legon Hill and secure the Great Hall.</b><br><br>
+<b>Place:</b> The Great Hall<br>
+<b>Waves:</b> 2 (5, then 7 hostiles)<br>
+<b>Objective:</b> clear every wave<br>
+<b>Enemy accuracy:</b> 90%<br><br>
+<b>Mission complete?</b> <a href="#mission-3">Mission 3: Vandal City →</a>
+</td>
+</tr></table>
+</details>
+
+<a id="mission-3"></a>
+<details>
+<summary><b>3. &nbsp;Vandal City</b> &nbsp;·&nbsp; Commonwealth Hall</summary>
+<br>
+<table><tr>
+<td width="300"><img src="unity/docs/maps/mission-3.png" width="280" alt="Map of mission 3 around Commonwealth Hall"></td>
+<td>
+<b>Clear the grounds of Commonwealth Hall, then hold them.</b><br><br>
+<b>Place:</b> Commonwealth Hall<br>
+<b>Waves:</b> 2 (5, then 7 hostiles)<br>
+<b>Objective:</b> clear the waves, then hold the gold ring for 30 seconds while reinforcements come<br>
+<b>Enemy accuracy:</b> 95%<br><br>
+<b>Mission complete?</b> <a href="#mission-4">Mission 4: Hall to Hall →</a>
+</td>
+</tr></table>
+</details>
+
+<a id="mission-4"></a>
+<details>
+<summary><b>4. &nbsp;Hall to Hall</b> &nbsp;·&nbsp; Akuafo Hall and Legon Hall</summary>
+<br>
+<table><tr>
+<td width="300"><img src="unity/docs/maps/mission-4.png" width="280" alt="Map of mission 4 around Akuafo Hall and Legon Hall"></td>
+<td>
+<b>Fight between Akuafo Hall and Legon Hall.</b><br><br>
+<b>Place:</b> Akuafo Hall and Legon Hall<br>
+<b>Waves:</b> 3 (6, then 8, then 8 hostiles)<br>
+<b>Objective:</b> clear every wave<br>
+<b>Enemy accuracy:</b> 100%<br><br>
+<b>Mission complete?</b> <a href="#mission-5">Mission 5: Main Gate →</a>
+</td>
+</tr></table>
+</details>
+
+<a id="mission-5"></a>
+<details>
+<summary><b>5. &nbsp;Main Gate</b> &nbsp;·&nbsp; Main Gate, University Avenue</summary>
+<br>
+<table><tr>
+<td width="300"><img src="unity/docs/maps/mission-5.png" width="280" alt="Map of mission 5 around Main Gate, University Avenue"></td>
+<td>
+<b>Hold the Main Gate on University Avenue.</b><br><br>
+<b>Place:</b> Main Gate, University Avenue (approximate location)<br>
+<b>Waves:</b> 2 (6, then 8 hostiles)<br>
+<b>Objective:</b> clear the waves, then hold the gold ring for 45 seconds while reinforcements come<br>
+<b>Enemy accuracy:</b> 100%<br><br>
+<b>Mission complete?</b> <a href="#mission-6">Mission 6: Market Sweep →</a>
+</td>
+</tr></table>
+</details>
+
+<a id="mission-6"></a>
+<details>
+<summary><b>6. &nbsp;Market Sweep</b> &nbsp;·&nbsp; Night Market</summary>
+<br>
+<table><tr>
+<td width="300"><img src="unity/docs/maps/mission-6.png" width="280" alt="Map of mission 6 around Night Market"></td>
+<td>
+<b>Sweep the Night Market area.</b><br><br>
+<b>Place:</b> Night Market<br>
+<b>Waves:</b> 2 (7, then 9 hostiles)<br>
+<b>Objective:</b> clear every wave<br>
+<b>Enemy accuracy:</b> 105%<br><br>
+<b>Mission complete?</b> <a href="#mission-7">Mission 7: Stadium →</a>
+</td>
+</tr></table>
+</details>
+
+<a id="mission-7"></a>
+<details>
+<summary><b>7. &nbsp;Stadium</b> &nbsp;·&nbsp; Athletic Oval</summary>
+<br>
+<table><tr>
+<td width="300"><img src="unity/docs/maps/mission-7.png" width="280" alt="Map of mission 7 around Athletic Oval"></td>
+<td>
+<b>Take the Athletic Oval and the stadium.</b><br><br>
+<b>Place:</b> Athletic Oval<br>
+<b>Waves:</b> 2 (8, then 10 hostiles)<br>
+<b>Objective:</b> clear the waves, then hold the gold ring for 40 seconds while reinforcements come<br>
+<b>Enemy accuracy:</b> 110%<br><br>
+<b>Mission complete?</b> <a href="#mission-8">Mission 8: Last Stand →</a>
+</td>
+</tr></table>
+</details>
+
+<a id="mission-8"></a>
+<details>
+<summary><b>8. &nbsp;Last Stand</b> &nbsp;·&nbsp; Botanical Gardens</summary>
+<br>
+<table><tr>
+<td width="300"><img src="unity/docs/maps/mission-8.png" width="280" alt="Map of mission 8 around Botanical Gardens"></td>
+<td>
+<b>Final battle at the Botanical Gardens.</b><br><br>
+<b>Place:</b> Botanical Gardens<br>
+<b>Waves:</b> 3 (8, then 10, then 12 hostiles)<br>
+<b>Objective:</b> clear the waves, then hold the gold ring for 60 seconds while reinforcements come<br>
+<b>Enemy accuracy:</b> 115%<br><br>
+<b>Every mission complete. Legon is secure.</b> <a href="#menu">Back to menu</a>
+</td>
+</tr></table>
+</details>
+
+<p align="center"><a href="#menu"><img src="unity/docs/buttons/menu.svg" alt="Back to menu" height="42"></a></p>
+
+---
+
+<a id="weapons"></a>
+## Weapons
+
+| <img src="unity/docs/rifle.png" width="260" alt="M-16 rifle"><br>**1 · M-16 Rifle** | <img src="unity/docs/shotgun.png" width="260" alt="Pump shotgun"><br>**2 · Pump Shotgun** | <img src="unity/docs/sidearm.png" width="260" alt="Sidearm pistol"><br>**3 · Sidearm** |
+|---|---|---|
+| 34 damage | 8 pellets × 14 damage | 40 damage |
+| Headshot ×2.5 | Headshot ×1.5 | Headshot ×2.5 |
+| 11 shots a second, automatic | 1.25 shots a second | 5 shots a second |
+| 30 rounds, 150 spare | 6 shells, 36 spare | 12 rounds, 72 spare |
+| Reload 2.1 s | Reload 2.8 s | Reload 1.4 s |
+| Full damage to 30 m | Full damage to 8 m | Full damage to 20 m |
+
+**G · Grenades:** you carry 3. They go off after 2.4 seconds and hurt everything within 8 metres, including you.
+
+> **Tip:** an enemy has 100 health. Close up, that is three rifle shots to the body, or one headshot and one body shot. A sidearm headshot within 20 metres takes one.
+
+Enemies play fair. A soldier who spots you waits a moment before firing, misses the first two shots on purpose, and only a few may shoot at the same time.
+
+<p align="center"><a href="#menu"><img src="unity/docs/buttons/menu.svg" alt="Back to menu" height="42"></a></p>
+
+---
+
+<a id="controls"></a>
 ## Controls
 
-| Action | Mouse / keyboard | Touch |
+| Action | Keyboard and mouse | Gamepad |
 |---|---|---|
-| Orbit the view | Drag | Drag |
-| Zoom | Scroll | Pinch |
-| Fly to a building | Double-click it | Double-tap it |
-| Guided tour, directions, questions | **AI Guide** button (type or speak) | Bot button under the logo |
-| Jump to a place | Buttons along the bottom | Swipe the bottom bar, tap a button |
-| Free-fly | **F**, then WASD, Space/E up, Q/C down, Shift for speed | — |
-| Bird's-eye view | **G** | 🦅 button |
-| Cinematic tour | 🚶 Tour | 🚶 Tour |
+| Move | `W` `A` `S` `D` or arrow keys | Left stick |
+| Look | Mouse | Right stick |
+| Fire | Left click | RT |
+| Aim down sights | Hold right click | LT |
+| Reload | `R` | X |
+| Switch weapon | `1` `2` `3` or mouse wheel | Y |
+| Grenade | `G` | RB |
+| Sprint | `Shift` | Press left stick |
+| Jump | `Space` | A |
+| Crouch | `C` or left `Ctrl` | B |
+| Slide | Crouch while sprinting | Crouch while sprinting |
+| Campus map | `M` or `Tab` | Select |
+| Next landmark | `N` | Y |
+| Pause | `Esc` or `P` | Start |
 
-## Get the app
+There are no on-screen buttons for phones in Legon Ops yet.
 
-| Platform | How |
+<p align="center"><a href="#menu"><img src="unity/docs/buttons/menu.svg" alt="Back to menu" height="42"></a></p>
+
+---
+
+<a id="install"></a>
+## Install and play
+
+You need a computer with **Unity Hub** and **Unity 6** (6000.0 or later) from <https://unity.com/download>. The free Personal licence is enough. Allow about 10 minutes the first time.
+
+1. **Download the game.** At the top of this page, choose **Code → Download ZIP** and unzip it.
+2. **Make a project.** In Unity Hub, click **New project**, choose **Universal 3D**, name it `GiftHunt` and click **Create project**. Close Unity when it has opened.
+3. **Copy the game in.** Copy the folder `unity/Assets/GiftHunt` into the new project's `Assets` folder, so you have `GiftHunt/Assets/GiftHunt/...`
+4. **Open the project and press Play ▶.** The game starts by itself in any scene, with nothing to set up.
+
+<details>
+<summary><b>It says "Campus data missing"</b></summary>
+<br>
+
+The game needs `Assets/GiftHunt/Resources/legon-campus.json`, which is included in this repository. Copy the whole `GiftHunt` folder again. To make a fresh map file, run **Update campus data for the Unity game** in this repository's Actions tab.
+</details>
+
+<details>
+<summary><b>I want an app I can share</b></summary>
+<br>
+
+Use **File → Build Profiles**, pick Windows, then **Build**. This has not been tested yet.
+</details>
+
+---
+
+## Behind the scenes
+
+**The campus is real.** Buildings, roads, sports fields, parks and mapped trees come from OpenStreetMap, on real terrain. They are drawn in the Legon style: white walls, louvred windows on every floor and red clay roofs. Places the map cannot pin down are labelled "approximate location".
+
+**Almost everything is made in code.** The campus, soldiers, screens and most sounds are generated when the game starts. The only model files are the guns.
+
+<details>
+<summary><b>Which file does what</b></summary>
+<br>
+
+| File | What it does |
 |---|---|
-| **Android** | Open the site on your phone and tap **Install** when prompted, or download `christmas-at-legon.apk` from the [android-latest release](../../releases/tag/android-latest). Android will ask you to allow installs from your browser. |
-| **iPhone / iPad** | Open the site in Safari, tap **Share**, then **Add to Home Screen**. It opens full-screen like an app. |
-| **Desktop** | In Chrome or Edge, click **📲 Get the app** or the install icon in the address bar. |
+| `GHBoot.cs` | starts Legon Ops when you press Play, and sets anti-aliasing and shadow distance |
+| `GHWar.cs` | menus, the 8 missions, waves, zones, score, streaks, drops and results |
+| `GHFpsPlayer.cs` | movement, weapons, aiming, recoil, grenades and health |
+| `GHSoldier.cs`, `GHHitbox.cs` | enemy soldiers: how they move, spot you and shoot, and where they can be hit |
+| `GHWarHud.cs`, `GHBlast.cs` | crosshair, ammo, health, kill feed and damage arrow; grenade blasts |
+| `GHObj.cs` | loads the gun models from `Resources/Guns` |
+| `GHLegon.cs`, `GHCampusStyle.cs`, `GHLandmarks.cs` | the campus, the look of its buildings, and the hand-made landmarks |
+| `GHMap.cs` | radar map, full campus map and landmark marker |
+| `GHUI.cs`, `GHInput.cs`, `GHCore.cs` | screens, input, and shared colours, materials and sounds |
 
-**About iOS builds:** an unsigned `.ipa` is published to the [ios-latest release](../../releases/tag/ios-latest). Apple only lets *signed* apps run on iPhones, so it needs to be signed with an Apple ID (for example with Sideloadly or AltStore), or through the Apple Developer Program for TestFlight or the App Store. The Home Screen version works on every iPhone without signing.
+The missions and weapons are plain lists at the top of `GHWar.cs` and `GHFpsPlayer.cs`, so they are easy to change.
 
-## Run it locally
+The map file is made by `tools/unity-campus-data.py` from OpenStreetMap and terrain data. Folder and file names still say `GiftHunt` and `GH` because the project began as a game with that name.
+</details>
 
-It's a static site with no build step:
+**There is a newer version.** Legon Ops is being rebuilt in Unreal Engine 5.9 at [Maxorleans55/Legon-Opps](https://github.com/Maxorleans55/Legon-Opps), and that project is looking for collaborators.
 
-```bash
-git clone https://github.com/Maxorleans55/ug-legon.git
-cd ug-legon
-python -m http.server 8000
-# open http://localhost:8000
-```
-
-Real Legon downloads its map data in the browser when `ug-osm.json` isn't present. To bundle the data locally (the deploy does this automatically):
-
-```bash
-bash tools/fetch-osm.sh          # OpenStreetMap campus data  -> ug-osm.json
-bash tools/fetch-terrain.sh      # elevation tiles            -> terrain/
-SANTA_BASE_PATH=/santa/ bash tools/build-santa.sh   # Santa's Village -> santa/
-```
-
-### AI Guide: optional Claude connection
-The built-in guide answers place, tour and app questions on its own. To let it answer **anything** (with Claude), deploy the small proxy in `tools/ai-guide-worker.js` to Cloudflare Workers. It keeps your Anthropic API key secret; never put an API key in the website.
-
-1. `npm create cloudflare@latest legon-guide -- --type hello-world` and replace `src/index.js` with `tools/ai-guide-worker.js`.
-2. `npx wrangler secret put ANTHROPIC_API_KEY` (key from console.anthropic.com).
-3. Add the variable `ALLOWED_ORIGINS = "http://alive-school.me,https://maxorleans55.github.io,https://localhost,capacitor://localhost"`.
-4. `npx wrangler deploy`, then set `UG_GUIDE_CONFIG.endpoint` at the top of `ug-guide.js` to the Worker URL.
-
-Each open question is one small Claude request billed to your Anthropic account. Set a spend limit in the Anthropic console.
-
-### Native apps (Capacitor 8)
-
-```bash
-npm install
-npm run android:sync     # copy the site into android/ (open with: npm run android:open)
-npm run ios:sync         # copy the site into ios/     (open with: npm run ios:open, needs a Mac with Xcode)
-```
-
-App icon and splash sources are in `resources/`. Regenerate them with `npm run android:icons`.
-
-## How it's built
-
-| Layer | Technology |
-|---|---|
-| 3D engine | [Three.js](https://threejs.org) r128 (WebGL), plain JavaScript, no build step |
-| Christmas village | `city3d.js`, the original engine (unchanged), extended by `ug-campus.js` |
-| Real Legon | `ug-osm.js`: OpenStreetMap → extruded buildings, hipped roofs, road ribbons, instanced trees; terrain from elevation tiles; cars (glTF) and walkers on the road and path network |
-| Santa's Village | React + React Three Fiber app built at deploy time, opened in a portal (`ug-santa.js`) |
-| AI Guide | `ug-guide.js`: built-in intent understanding, guided tours, Web Speech API (speech synthesis + recognition); optional Claude via `tools/ai-guide-worker.js` |
-| Mobile & desktop | `ug-responsive.js` (layout, camera fit, touch, Android back button), `ug-install.js` (install prompts), `manifest.webmanifest` |
-| Apps | [Capacitor](https://capacitorjs.com) 8: `android/` and `ios/`, built by GitHub Actions |
-
-## Project structure
-
-```
-├── index.html               Page, UI, logo intro, styles
-├── city3d.js                Original Christmas Village engine (AnhTuan30012005)
-├── ug-campus.js             Extensions; optional UG-themed village (UG_VILLAGE_THEME)
-├── ug-osm.js                Real Legon: OpenStreetMap + terrain + traffic + walkers
-├── ug-photos.js             Real campus photos from Wikimedia Commons
-├── ug-santa.js              Santa's Village portal
-├── ug-responsive.js         Phones, tablets, desktops; touch; back button
-├── ug-install.js            "Get the app" prompts (Android, iOS, desktop)
-├── ug-icons.js              Interface icons (Lucide)
-├── ug-guide.js              Legon AI Guide (tours, directions, voice, optional Claude)
-├── manifest.webmanifest     Installable web app
-├── assets/                  Logo (brand/), cars (cars/), textures/
-├── vendor/                  three.js GLTFLoader, licences
-├── tools/                   Data and build scripts (OSM, terrain, Santa, www)
-├── resources/               App icon and splash sources
-├── android/  ios/           Capacitor native projects
-└── .github/workflows/       deploy.yml (site), android.yml (APK), ios.yml (IPA)
-```
-
-## Deployment
-
-Every push to `main` runs three GitHub Actions workflows:
-
-| Workflow | What it does | Output |
-|---|---|---|
-| `deploy.yml` | Downloads the OpenStreetMap data and terrain, builds Santa's Village, publishes the site (also refreshes the map data weekly) | GitHub Pages site |
-| `android.yml` | Bundles everything into the Android app and builds it | `christmas-at-legon.apk` on the **android-latest** release |
-| `ios.yml` | Builds the iOS app on macOS | `christmas-at-legon-unsigned.ipa` on the **ios-latest** release |
-
-**Repository settings needed:**
-- **Settings → Pages → Source:** GitHub Actions.
-- **Settings → Actions → General → Workflow permissions:** Read and write (so the apps can be published as releases).
-- GitHub Pages and public app downloads need the repository to be **public** (or a paid plan for Pages on private repositories).
-
-## Credits & licences
+## Credits
 
 | What | By | Licence |
 |---|---|---|
-| Christmas Village engine (`city3d.js`, `index.html` base) | [AnhTuan30012005/christmas-village-3d](https://github.com/AnhTuan30012005/christmas-village-3d) | No licence published; all rights reserved by the author |
-| Santa Is Coming (Santa's Village) | [Luca Del Puppo](https://github.com/Puppo/santa-is-coming) | MIT; its assets are credited in `santa/CREDITS.md` |
-| Map data | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | ODbL |
-| Elevation | [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (SRTM and other public sources) | Open data |
-| Campus photos | Photographers on [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:University_of_Ghana), credited in-app | Each file's own licence (CC BY / CC BY-SA / CC0) |
-| Cars | [Kenney Car Kit](https://kenney.nl) | CC0 |
-| Grass texture, GLTFLoader, Three.js | [three.js](https://github.com/mrdoob/three.js) | MIT |
-| Interface icons | [Lucide](https://lucide.dev) (`ug-icons.js`) | ISC |
-| App shell | [Capacitor](https://capacitorjs.com) | MIT |
-| Legon Ops gun models | Ultimate Gun Pack by [Quaternius](https://quaternius.com) | CC0 |
-| Gift Hunt effects (textures and particle shader) | [effekseer-vfx skill](https://github.com/kanaworksai-hue/effekseer-vfx-skill) | MIT |
-| Gift Hunt sound effects | +1 Wings sound set (jsfxr, UNLICENSE, and code synthesis) | Original, no licence needed |
-| Gift Hunt music | *Jingle Bells*, James Lord Pierpont (1857), synthesised in code | Public domain |
-| Optional AI answers | [Claude](https://www.anthropic.com) (Anthropic API, via your own proxy) | Anthropic terms |
-| Logo, Real Legon, AI Guide, Gift Hunt, intro, apps and extensions | Christmas at Legon team | — |
+| Campus map | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | ODbL |
+| Terrain | [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) | Open data |
+| Gun models | Ultimate Gun Pack by [Quaternius](https://quaternius.com) | CC0 |
+| Interface and result sounds | the +1 Wings sound set | Original |
 
-## Roadmap
-- [ ] Permission from the original Christmas Village author (AnhTuan30012005)
-- [ ] Replace `music.mp3` with a properly licensed track (for example the CC/public-domain carols used by Santa Is Coming)
-- [ ] Realistic students (Microsoft Rocketbox avatars + Mixamo animations) and smarter campus traffic
-- [ ] Photoreal campus: Google Photorealistic 3D Tiles do not cover Legon yet (checked December 2026), so the next step is landmark models from photos or photogrammetry scans
-- [ ] Signed iOS build via TestFlight
+<p align="center"><a href="#menu"><img src="unity/docs/buttons/menu.svg" alt="Back to menu" height="42"></a></p>
