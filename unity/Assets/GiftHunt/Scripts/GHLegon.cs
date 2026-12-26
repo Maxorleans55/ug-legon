@@ -98,7 +98,6 @@ namespace GiftHunt
             Trees();
             Labels();
             new GHLandmarks(this).Build();
-            new GHLegonXmas(this).Build();
         }
 
         void Terrain()
@@ -264,24 +263,6 @@ namespace GiftHunt
             var spots = new List<Vector2>();
             if (Data.trees != null)
                 for (int i = 0; i + 1 < Data.trees.Length; i += 2) spots.Add(new Vector2(Data.trees[i], -Data.trees[i + 1]));
-            // Extra shade trees along the main roads, like the real campus
-            if (Data.roads != null)
-                foreach (var r in Data.roads)
-                {
-                    if (r.w < 6f || r.p == null) continue;
-                    for (int i = 0; i + 3 < r.p.Length; i += 2)
-                    {
-                        var p = new Vector2(r.p[i], -r.p[i + 1]); var q = new Vector2(r.p[i + 2], -r.p[i + 3]);
-                        float len = (q - p).magnitude;
-                        if (len < 1f) continue;
-                        var dir = (q - p) / len;
-                        for (float d = 5f; d < len; d += 14f + (float)rnd.NextDouble() * 8f)
-                        {
-                            float side = rnd.Next(2) == 0 ? -1f : 1f;
-                            spots.Add(p + dir * d + new Vector2(-dir.y, dir.x) * side * (r.w / 2f + 3f));
-                        }
-                    }
-                }
             var trunks = new GHMeshBatch("Tree Trunks", Root, GHMat.Lit(new Color(0.38f, 0.26f, 0.17f)), false);
             var crowns = new GHMeshBatch("Tree Crowns", Root, GHMat.Lit(new Color(0.24f, 0.5f, 0.24f), 0.05f), false);
             int count = 0;

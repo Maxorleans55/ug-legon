@@ -24,7 +24,9 @@ namespace GiftHunt
         public InputField NameField;
         public Action OnMap, OnNextTarget;
         GameObject mapBtn, nextBtn;
-        Text keysText;
+        Text keysText, taskText, actText;
+        RectTransform actMarker, actArrow;
+        GameObject throwBtn;
         bool mapButtons;
 
         public RectTransform RadarRect { get { return radar; } }
@@ -78,6 +80,27 @@ namespace GiftHunt
             st.anchorMin = new Vector2(0.06f, 0); st.anchorMax = new Vector2(0.94f, 0); st.pivot = new Vector2(0, 0);
             st.sizeDelta = new Vector2(0, 4); st.anchoredPosition = new Vector2(0, -7);
             stamina = st;
+
+            // ---- current task (under the HUD)
+            taskText = Label(Root, "", 19, new Color(0.95f, 0.82f, 0.48f), FontStyle.Bold);
+            Anchor(taskText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -86), new Vector2(900, 28));
+            taskText.alignment = TextAnchor.MiddleCenter;
+            taskText.gameObject.AddComponent<Outline>().effectColor = new Color(0, 0, 0, 0.75f);
+            taskText.gameObject.SetActive(false);
+
+            // ---- activity marker (cyan): points at the current task's target
+            actMarker = new GameObject("Activity Marker", typeof(RectTransform)).GetComponent<RectTransform>();
+            actMarker.SetParent(Root, false);
+            Anchor(actMarker, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(240, 60));
+            actArrow = Panel("Arrow", actMarker, new Color(0.43f, 0.9f, 1f), null);
+            Anchor(actArrow, new Vector2(0.5f, 0.5f), new Vector2(0, -16), new Vector2(16, 16));
+            actArrow.localRotation = Quaternion.Euler(0, 0, 45);
+            actArrow.GetComponent<Image>().raycastTarget = false;
+            actText = Label(actMarker, "", 16, new Color(0.75f, 0.95f, 1f), FontStyle.Bold);
+            actText.gameObject.AddComponent<Outline>().effectColor = new Color(0, 0, 0, 0.85f);
+            Anchor(actText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 8), new Vector2(240, 24));
+            actText.alignment = TextAnchor.MiddleCenter;
+            actMarker.gameObject.SetActive(false);
 
             // ---- radar (top left)
             radar = Panel("Radar", Root, new Color(0.024f, 0.047f, 0.12f, 0.6f), circle);
@@ -136,6 +159,11 @@ namespace GiftHunt
             Anchor(sprint, new Vector2(1f, 0f), new Vector2(-250, 80), new Vector2(100, 100));
             Stretch(Label(sprint, "RUN", 20, Color.white, FontStyle.Bold).rectTransform).GetComponent<Text>().alignment = TextAnchor.MiddleCenter;
             sprint.gameObject.AddComponent<GHHoldButton>().isJump = false;
+            var thr = Panel("Throw", tr, new Color(0.6f, 0.85f, 1f, 0.3f), circle);
+            Anchor(thr, new Vector2(1f, 0f), new Vector2(-120, 270), new Vector2(96, 96));
+            Stretch(Label(thr, "THROW", 18, Color.white, FontStyle.Bold).rectTransform).GetComponent<Text>().alignment = TextAnchor.MiddleCenter;
+            thr.gameObject.AddComponent<GHHoldButton>().isThrow = true;
+            throwBtn = thr.gameObject;
 
             // ---- big centre text
             big = Label(Root, "", 110, Color.white, FontStyle.Bold);
@@ -295,9 +323,52 @@ namespace GiftHunt
             keysHint.SetActive(playing && !isTouch);
             touch.SetActive(playing && isTouch);
             dragArea.SetActive(playing);
+            taskText.gameObject.SetActive(playing);
+            if (!playing) actMarker.gameObject.SetActive(false);
             mapBtn.SetActive(playing && mapButtons);
             nextBtn.SetActive(playing && mapButtons);
             if (!playing) { big.text = ""; bigSmall.text = ""; }
+        }
+
+        public void ShowRadar(bool on)
+        {
+            radar.gameObject.SetActive(on);
+            nearText.gameObject.SetActive(on);
+        }
+
+        public void Task(string text, bool throwing)
+        {
+            taskText.text = text;
+            if (throwBtn != null) throwBtn.SetActive(throwing);
+        }
+
+        /// Shows the cyan marker over a world point, or pinned to the screen edge pointing at it
+        public void ActivityMarker(Camera cam, bool show, Vector3 world, string label, Vector3 player)
+        {
+            actMarker.gameObject.SetActive(show && cam != null);
+            if (!show || cam == null) return;
+            float dist = new Vector2(world.x - player.x, world.z - player.z).magnitude;
+            actText.text = label + "  " + Mathf.RoundToInt(dist) + " m";
+            var sp = cam.WorldToScreenPoint(world + Vector3.up * 4f);
+            bool behind = sp.z < 0f;
+            if (behind) sp = new Vector3(Screen.width - sp.x, Screen.height - sp.y, 0f);
+            Vector2 local;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(Root, sp, null, out local);
+            var half = Root.rect.size * 0.5f - new Vector2(130f, 90f);
+            if (behind || Mathf.Abs(local.x) > half.x || Mathf.Abs(local.y) > half.y)
+            {
+                var dir = local.sqrMagnitude < 1f ? Vector2.down : local.normalized;
+                float k = Mathf.Min(Mathf.Abs(dir.x) > 1e-3f ? half.x / Mathf.Abs(dir.x) : float.MaxValue, Mathf.Abs(dir.y) > 1e-3f ? half.y / Mathf.Abs(dir.y) : float.MaxValue);
+                local = dir * k;
+                actArrow.anchoredPosition = dir * 22f;
+                actArrow.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg + 45f);
+            }
+            else
+            {
+                actArrow.anchoredPosition = new Vector2(0, -16);
+                actArrow.localRotation = Quaternion.Euler(0, 0, 45);
+            }
+            actMarker.anchoredPosition = local;
         }
 
         public void MapButtons(bool on)
@@ -305,7 +376,7 @@ namespace GiftHunt
             mapButtons = on;
             mapBtn.SetActive(on && hud.activeSelf);
             nextBtn.SetActive(on && hud.activeSelf);
-            keysText.text = "WASD / arrows move  ·  Space jump  ·  Shift sprint  ·  drag or Q/E turn the camera  ·  scroll zoom" + (on ? "  ·  M map  ·  N next landmark" : "") + "  ·  Esc pause";
+            keysText.text = "WASD / arrows move  ·  Space jump  ·  Shift sprint  ·  drag or Q/E turn the camera  ·  scroll zoom" + (on ? "  ·  M map  ·  N next landmark" : "") + "  ·  F throw  ·  Esc pause";
         }
 
         public void Hud(int level, int got, int total, float timeLeft, int score, int combo, bool comboOn, float stam, bool low)

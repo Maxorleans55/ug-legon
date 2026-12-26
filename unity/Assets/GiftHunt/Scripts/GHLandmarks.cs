@@ -167,21 +167,6 @@ namespace GiftHunt
             GHMesh.Box(t, new Vector3(wid * 0.5f + 0.3f, 0.45f, 0f), new Vector3(0.6f, 0.6f, len + 1.2f), rim);
             GHMesh.Box(t, new Vector3(0f, 0.45f, -len * 0.5f - 0.3f), new Vector3(wid + 1.2f, 0.6f, 0.6f), rim);
             GHMesh.Box(t, new Vector3(0f, 0.45f, len * 0.5f + 0.3f), new Vector3(wid + 1.2f, 0.6f, 0.6f), rim);
-            // the palms lining the square
-            var trunk = GHMat.Lit(new Color(0.55f, 0.47f, 0.38f));
-            var frond = GHMat.Lit(new Color(0.2f, 0.45f, 0.2f), 0.05f);
-            for (int s = -1; s <= 1; s += 2)
-                for (float z = -len * 0.5f; z <= len * 0.5f + 0.1f; z += 11.5f)
-                {
-                    var b = new Vector3(s * (wid * 0.5f + 5f), 0.2f, z);
-                    GHMesh.Box(t, b + Vector3.up * 4f, new Vector3(0.45f, 8f, 0.45f), trunk, true);
-                    for (int k = 0; k < 6; k++)
-                    {
-                        var leaf = GHMesh.Box(t, b + Vector3.up * 8f, new Vector3(0.5f, 0.12f, 4.2f), frond, false);
-                        leaf.transform.localRotation = Quaternion.Euler(18f, k * 60f, 0f);
-                        leaf.transform.localPosition += leaf.transform.localRotation * new Vector3(0f, 0f, 1.6f);
-                    }
-                }
         }
     }
 }

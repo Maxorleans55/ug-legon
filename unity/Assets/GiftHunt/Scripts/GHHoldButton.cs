@@ -1,4 +1,4 @@
-// Gift Hunt - on-screen jump and sprint buttons.
+// Gift Hunt - on-screen jump, sprint and throw buttons.
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -7,7 +7,7 @@ namespace GiftHunt
 {
     public class GHHoldButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
     {
-        public bool isJump;
+        public bool isJump, isThrow;
         Image img;
         Color baseColor;
 
@@ -15,16 +15,16 @@ namespace GiftHunt
 
         public void OnPointerDown(PointerEventData e)
         {
-            if (isJump) GHInput.PressJump(); else GHInput.TouchSprint = true;
+            if (isThrow) GHInput.PressThrow(); else if (isJump) GHInput.PressJump(); else GHInput.TouchSprint = true;
             if (img != null) img.color = baseColor * 1.6f;
         }
 
         public void OnPointerUp(PointerEventData e)
         {
-            if (!isJump) GHInput.TouchSprint = false;
+            if (!isJump && !isThrow) GHInput.TouchSprint = false;
             if (img != null) img.color = baseColor;
         }
 
-        void OnDisable() { if (!isJump) GHInput.TouchSprint = false; }
+        void OnDisable() { if (!isJump && !isThrow) GHInput.TouchSprint = false; }
     }
 }

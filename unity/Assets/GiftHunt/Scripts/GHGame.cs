@@ -22,6 +22,7 @@ namespace GiftHunt
         GHVillage village;
         GHLegon legon;
         GHMap map;
+        GHActivities acts;
         ParticleSystem snow;
         bool isTouch, menuSub;
 
@@ -189,6 +190,11 @@ namespace GiftHunt
                     if (new Vector2(d.x, d.z).magnitude < 1.7f && Mathf.Abs(d.y) < 2.6f) Collect(p);
                     if (Current != State.Playing) break;
                 }
+                if (Current == State.Playing && acts != null)
+                {
+                    acts.Tick(dt, player.transform);
+                    if (acts.AllDone) StartCoroutine(LevelComplete());
+                }
                 if (Current == State.Playing && timeLeft <= 0f) { timeLeft = 0f; StartCoroutine(TimeUp()); }
                 if (pp.y < GroundY(pp.x, pp.z) - 25f) player.Teleport(startPos, 0f);
             }
@@ -199,6 +205,13 @@ namespace GiftHunt
         {
             bool comboOn = combo > 1 && elapsed - lastPick <= GHLevels.ComboWindow;
             ui.Hud(def.id, collected, total, timeLeft, runScore, combo, comboOn, player.stamina, timeLeft <= 10f && Current == State.Playing);
+            if (acts != null)
+            {
+                ui.Task(acts.Hud, acts.Throwing);
+                Vector3 tgt; string tl;
+                bool has = acts.Target(out tgt, out tl) && Current == State.Playing;
+                ui.ActivityMarker(cam, has, tgt, tl, player.transform.position);
+            }
             var list = new List<Vector3>();
             float yaw = rig.yaw * Mathf.Deg2Rad;
             var fwd = new Vector3(Mathf.Sin(yaw), 0, Mathf.Cos(yaw));
@@ -268,7 +281,8 @@ namespace GiftHunt
             menuSub = true;
             ui.Card(600f);
             ui.Title("How to play", 38);
-            ui.Sub("Find every gift before the timer runs out. Follow the light beams and the radar in the corner. On the campus the radar shows the real map: press M (or Map) for the whole campus, and N (or Next) to point the gold marker at another landmark.");
+            ui.Sub("Each level is a set of tasks shown under the timer: run through rings, switch on dark Christmas trees in the village, deliver parcels, catch runaway elves, snowball Grinch balloons (F, right mouse or Throw) and find the gifts. Follow the cyan marker. Each task done gives +" + GHActivities.TaskPoints + " points and +" + GHActivities.TaskSeconds + " seconds.");
+            ui.Sub("Gifts: follow the light beams and the radar in the corner. On the campus the radar shows the real map: press M (or Map) for the whole campus, and N (or Next) to point the gold marker at another landmark.");
             ui.Sub("Grab gifts quickly one after another for a combo (up to x" + GHLevels.ComboMax + " points).");
             ui.Sub("Golden star gifts are worth " + GHLevels.StarPoints + " points. Clocks add " + GHLevels.ClockSeconds + " seconds. Time left at the end becomes bonus points.");
             ui.Sub(isTouch ? "Move with the joystick, tap JUMP to jump and hold RUN to sprint. Drag anywhere else to turn the camera."
@@ -375,7 +389,6 @@ namespace GiftHunt
                     w.transform.rotation = Quaternion.Euler(0, -a * Mathf.Rad2Deg, 0);
                     w.AddComponent<BoxCollider>().size = new Vector3(2f, 60f, fr * 2f * Mathf.PI / 64f + 2f);
                 }
-                DecoratedTree(FreeSpot(center + new Vector3(14f, 0, -10f), 30f));
             }
             Physics.SyncTransforms();
             ui.MapButtons(d.real && map != null);
@@ -398,6 +411,25 @@ namespace GiftHunt
             Place(PickupType.Clock, d.clocks, taken, beam);
             total = 0;
             foreach (var p in pickups) if (p.type != PickupType.Clock) total++;
+
+            acts = new GHActivities();
+            acts.Reward += (at, pts, text) => { runScore += pts; levelScore += pts; ui.Float(at, text, new Color(0.75f, 0.95f, 1f)); };
+            acts.Announce += (big, small) => ui.Flash(big, small, 1.8f);
+            acts.Sound += name => GHSfx.Play(name);
+            acts.TaskDone += () => { timeLeft += GHActivities.TaskSeconds; rig.Shake(0.2f, 0.25f); };
+            acts.Setup(new GHActivities.Ctx
+            {
+                root = levelRoot,
+                center = center,
+                radius = d.real ? d.radius : (d.r1 > 0f ? d.r1 * 0.85f : 60f),
+                real = d.real,
+                campus = d.real ? legon : null,
+                sample = Sample,
+                spotClear = SpotClear,
+                groundY = GroundY,
+                giftsFound = () => collected,
+                giftsTotal = () => total,
+            }, d.tasks);
         }
 
         void Place(PickupType type, int count, List<Vector3> taken, float beam)
@@ -474,23 +506,6 @@ namespace GiftHunt
             return wish;
         }
 
-        void DecoratedTree(Vector3 p)
-        {
-            var t = new GameObject("Campus Christmas Tree").transform;
-            t.SetParent(levelRoot, false);
-            t.position = p;
-            GHMesh.Cyl(t, Vector3.zero, 0.4f, 1.2f, GHMat.Lit(GHPalette.Timber));
-            for (int i = 0; i < 4; i++)
-                GHMesh.MeshObj("Tier", t, GHMesh.Cone(9), GHMat.Lit(GHPalette.Pine), new Vector3(0, 1f + i * 1.5f, 0), new Vector3(2.8f - i * 0.6f, 2.4f, 2.8f - i * 0.6f), i * 20f);
-            for (int i = 0; i < 24; i++)
-            {
-                float h = UnityEngine.Random.value, a = UnityEngine.Random.value * Mathf.PI * 2f, r = Mathf.Lerp(2.7f, 0.5f, h);
-                GHMesh.Ball(t, new Vector3(Mathf.Cos(a) * r, 1.2f + h * 6f, Mathf.Sin(a) * r), 0.13f, GHMat.Glow(GHPalette.Wraps[i % GHPalette.Wraps.Length]));
-            }
-            var star = GHMesh.Box(t, new Vector3(0, 7.9f, 0), Vector3.one * 0.6f, GHMat.Glow(GHPalette.Star), false);
-            star.transform.localRotation = Quaternion.Euler(45, 0, 45);
-        }
-
         IEnumerator Countdown()
         {
             Set(State.Countdown);
@@ -503,7 +518,7 @@ namespace GiftHunt
                 yield return new WaitForSecondsRealtime(0.8f);
             }
             if (Current != State.Countdown) yield break;
-            ui.Flash("GO!", "Find " + total + " gifts", 0.9f);
+            ui.Flash("GO!", acts != null ? acts.FirstGoal : "Find " + total + " gifts", 1.4f);
             GHSfx.Play("go");
             Set(State.Playing);
         }
@@ -532,7 +547,6 @@ namespace GiftHunt
             if (p.type == PickupType.Star) { GHVfx.Star(at); rig.Shake(0.25f, 0.3f); }
             else GHVfx.Gift(at, p.color);
             ui.Float(at, "+" + pts + (combo > 1 ? "  x" + combo : ""), p.type == PickupType.Star ? GHPalette.Star : Color.white);
-            if (collected >= total) StartCoroutine(LevelComplete());
         }
 
         IEnumerator LevelComplete()
@@ -562,6 +576,7 @@ namespace GiftHunt
             ui.Title(def.name, 38);
             ui.Stats(new List<KeyValuePair<string, string>>
             {
+                new KeyValuePair<string, string>("Tasks done", (acts != null ? acts.Finished + "/" + acts.Count : "-")),
                 new KeyValuePair<string, string>("Gifts found", collected + "/" + total),
                 new KeyValuePair<string, string>("Level points", (levelScore - bonus).ToString("N0")),
                 new KeyValuePair<string, string>("Time bonus (" + Mathf.CeilToInt(timeLeft) + "s)", "+" + bonus.ToString("N0")),
@@ -690,6 +705,7 @@ namespace GiftHunt
         void EndLevel()
         {
             Time.timeScale = 1f;
+            if (acts != null) { acts.Clear(); acts = null; }
             if (levelRoot != null) Destroy(levelRoot.gameObject);
             levelRoot = null;
             pickups.Clear();

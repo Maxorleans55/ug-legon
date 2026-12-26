@@ -378,24 +378,26 @@ namespace GiftHunt
         // Real Legon: landmark keys to centre on (first one found) and the hunt radius
         public string[] landmarks;
         public float radius;
+        // Activities in order (see GHActivities): "gifts", "rings:8", "trees:4", "deliver:2", "elves:4", "snow:6"
+        public string[] tasks;
     }
 
     public static class GHLevels
     {
         public static readonly LevelDef[] All =
         {
-            new LevelDef { id = 1, name = "Tree Square", sub = "Warm up around the great Christmas tree", gifts = 8, stars = 0, clocks = 1, time = 60, r0 = 9, r1 = 40, start = new Vector2(0, 30) },
-            new LevelDef { id = 2, real = true, name = "Balme Library", sub = "The real campus: around the main library", landmarks = new[] { "balme", "greathall" }, radius = 130, gifts = 8, stars = 1, clocks = 1, time = 90 },
-            new LevelDef { id = 3, name = "Ice Lake & Fairground", sub = "Skate west, ride east", gifts = 10, stars = 1, clocks = 2, time = 85, r0 = 20, r1 = 100, zAbsMax = 24, start = new Vector2(0, 30) },
-            new LevelDef { id = 4, name = "Santa's Workshop", sub = "The north side: workshop, ice castle and ski slope", gifts = 12, stars = 1, clocks = 2, time = 95, r0 = 25, r1 = 100, zMax = -10, start = new Vector2(0, -30) },
-            new LevelDef { id = 5, name = "The Whole Valley", sub = "Every corner of the village", gifts = 15, stars = 2, clocks = 3, time = 125, r0 = 8, r1 = 105, start = new Vector2(0, 40) },
-            new LevelDef { id = 6, real = true, name = "The Great Hall", sub = "Up on Legon Hill", landmarks = new[] { "greathall", "balme" }, radius = 140, gifts = 10, stars = 1, clocks = 2, time = 100 },
-            new LevelDef { id = 7, real = true, name = "Commonwealth Hall", sub = "Vandal City", landmarks = new[] { "fairground", "icelake", "balme" }, radius = 150, gifts = 12, stars = 1, clocks = 2, time = 110 },
-            new LevelDef { id = 8, real = true, name = "Akuafo & Legon Hall", sub = "Two halls side by side", landmarks = new[] { "workshop", "icelake", "balme" }, radius = 165, gifts = 15, stars = 2, clocks = 3, time = 135 },
-            new LevelDef { id = 9, real = true, name = "Main Gate", sub = "Lights along University Avenue", landmarks = new[] { "archway", "avenue", "jqb" }, radius = 150, gifts = 12, stars = 1, clocks = 2, time = 110 },
-            new LevelDef { id = 10, real = true, name = "Night Market", sub = "Lanterns and stalls", landmarks = new[] { "market", "oval" }, radius = 140, gifts = 12, stars = 1, clocks = 2, time = 110 },
-            new LevelDef { id = 11, real = true, name = "Athletic Oval & Stadium", sub = "Laps around the sports fields", landmarks = new[] { "oval", "stadium" }, radius = 170, gifts = 14, stars = 2, clocks = 3, time = 125 },
-            new LevelDef { id = 12, real = true, name = "Botanical Gardens", sub = "The final hunt", landmarks = new[] { "gardens" }, radius = 180, gifts = 16, stars = 2, clocks = 3, time = 145 },
+            new LevelDef { id = 1, name = "Tree Square", sub = "Warm up around the great Christmas tree", gifts = 8, stars = 0, clocks = 1, time = 95, r0 = 9, r1 = 40, start = new Vector2(0, 30) , tasks = new[] { "trees:4", "gifts" } },
+            new LevelDef { id = 2, real = true, name = "Balme Library", sub = "The real campus: around the main library", landmarks = new[] { "balme", "greathall" }, radius = 130, gifts = 8, stars = 1, clocks = 1, time = 130 , tasks = new[] { "rings:8", "gifts" } },
+            new LevelDef { id = 3, name = "Ice Lake & Fairground", sub = "Skate west, ride east", gifts = 10, stars = 1, clocks = 2, time = 125, r0 = 20, r1 = 100, zAbsMax = 24, start = new Vector2(0, 30) , tasks = new[] { "elves:4", "gifts" } },
+            new LevelDef { id = 4, name = "Santa's Workshop", sub = "The north side: workshop, ice castle and ski slope", gifts = 12, stars = 1, clocks = 2, time = 165, r0 = 25, r1 = 100, zMax = -10, start = new Vector2(0, -30) , tasks = new[] { "deliver:2", "snow:6", "gifts" } },
+            new LevelDef { id = 5, name = "The Whole Valley", sub = "Every corner of the village", gifts = 15, stars = 2, clocks = 3, time = 190, r0 = 8, r1 = 105, start = new Vector2(0, 40) , tasks = new[] { "trees:5", "elves:5", "gifts" } },
+            new LevelDef { id = 6, real = true, name = "The Great Hall", sub = "Up on Legon Hill", landmarks = new[] { "greathall", "balme" }, radius = 140, gifts = 10, stars = 1, clocks = 2, time = 150 , tasks = new[] { "snow:6", "gifts" } },
+            new LevelDef { id = 7, real = true, name = "Commonwealth Hall", sub = "Vandal City", landmarks = new[] { "fairground", "icelake", "balme" }, radius = 150, gifts = 12, stars = 1, clocks = 2, time = 175 , tasks = new[] { "deliver:3", "gifts" } },
+            new LevelDef { id = 8, real = true, name = "Akuafo & Legon Hall", sub = "Akuafo Hall and Legon Hall", landmarks = new[] { "workshop", "icelake", "balme" }, radius = 165, gifts = 15, stars = 2, clocks = 3, time = 195 , tasks = new[] { "elves:5", "deliver:2", "gifts" } },
+            new LevelDef { id = 9, real = true, name = "Main Gate", sub = "Down University Avenue", landmarks = new[] { "archway", "avenue", "jqb" }, radius = 150, gifts = 12, stars = 1, clocks = 2, time = 190 , tasks = new[] { "rings:10", "deliver:2", "gifts" } },
+            new LevelDef { id = 10, real = true, name = "Night Market", sub = "Around the market", landmarks = new[] { "market", "oval" }, radius = 140, gifts = 12, stars = 1, clocks = 2, time = 190 , tasks = new[] { "snow:8", "elves:4", "gifts" } },
+            new LevelDef { id = 11, real = true, name = "Athletic Oval & Stadium", sub = "Laps around the sports fields", landmarks = new[] { "oval", "stadium" }, radius = 170, gifts = 14, stars = 2, clocks = 3, time = 205 , tasks = new[] { "rings:12", "snow:6", "gifts" } },
+            new LevelDef { id = 12, real = true, name = "Botanical Gardens", sub = "The final hunt", landmarks = new[] { "gardens" }, radius = 180, gifts = 16, stars = 2, clocks = 3, time = 250 , tasks = new[] { "rings:10", "deliver:3", "elves:5", "gifts" } },
         };
 
         public const int GiftPoints = 100, StarPoints = 500, ClockPoints = 50, TimeBonus = 20, ComboMax = 5;
@@ -438,6 +440,17 @@ namespace GiftHunt
             Make("lose", new[] { 523f, 466f, 415f, 349f }, 0.18f, 0.35f, 3);
             Make("click", new[] { 1200f }, 0.03f, 0.04f, 1);
             UseWingsSounds();
+            // shooter sounds, synthesised: noise bursts through a falling low-pass filter plus a low thump
+            Shot("rifle", 0.32f, 0.55f, 70f, 0.9f);
+            Shot("pistol", 0.22f, 0.45f, 110f, 0.75f);
+            Shot("shotgun", 0.5f, 0.35f, 55f, 1f);
+            Shot("enemy", 0.28f, 0.25f, 80f, 0.45f);
+            Shot("boom", 1.3f, 0.12f, 38f, 1f);
+            Shot("impact", 0.08f, 0.7f, 0f, 0.35f);
+            Make("hit", new[] { 1800f }, 0.02f, 0.05f, 1);
+            Make("hurt", new[] { 220f, 180f }, 0.05f, 0.12f, 3);
+            Make("reload", new[] { 900f, 600f, 1300f }, 0.18f, 0.05f, 1);
+            Make("empty", new[] { 2400f }, 0.02f, 0.03f, 1);
             music.clip = JingleLoop();
         }
 
@@ -482,6 +495,34 @@ namespace GiftHunt
             if (type == 2) return 1f - 4f * Mathf.Abs(Mathf.Repeat(ph + 0.25f, 1f) - 0.5f); // triangle
             if (type == 3) return 2f * Mathf.Repeat(ph, 1f) - 1f;              // saw
             return s;
+        }
+
+        static void Shot(string name, float dur, float bright, float thump, float vol)
+        {
+            int total = Mathf.CeilToInt(dur * Rate);
+            var data = new float[total];
+            var rnd = new System.Random(name.GetHashCode());
+            float lp = 0f;
+            for (int i = 0; i < total; i++)
+            {
+                float t = (float)i / Rate;
+                float env = Mathf.Min(1f, t / 0.002f) * Mathf.Exp(-t / (dur * 0.22f));
+                float a = Mathf.Lerp(bright, 0.04f, Mathf.Clamp01(t / dur));
+                lp += ((float)rnd.NextDouble() * 2f - 1f - lp) * a;
+                float body = thump > 0f ? Mathf.Sin(2f * Mathf.PI * thump * t * (1f - t * 0.6f)) * Mathf.Exp(-t / (dur * 0.3f)) : 0f;
+                data[i] = Mathf.Clamp((lp * 1.6f + body * 0.8f) * env * vol, -1f, 1f);
+            }
+            var clip = AudioClip.Create(name, total, 1, Rate, false);
+            clip.SetData(data, 0);
+            clips[name] = clip;
+        }
+
+        /// Plays a sound from a point in the world (enemy gunfire, explosions)
+        public static void PlayAt(string name, Vector3 at, float vol = 1f)
+        {
+            AudioClip c;
+            if (!clips.TryGetValue(name, out c)) return;
+            AudioSource.PlayClipAtPoint(c, at, vol);
         }
 
         static void Make(string name, float[] notes, float step, float dur, int type)
