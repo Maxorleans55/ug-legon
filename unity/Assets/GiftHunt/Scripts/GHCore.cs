@@ -1,4 +1,4 @@
-// Gift Hunt (Christmas at Legon) - shared helpers: art bible palette, materials, meshes, levels, sound, scores.
+// Legon Ops - shared helpers: palette, materials, meshes, levels, sound, scores.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -11,7 +11,7 @@ namespace GiftHunt
     /// <summary>Settings you may want to change.</summary>
     public static class GHConfig
     {
-        /// URL of your deployed leaderboard Worker (tools/leaderboard-worker.js in the repo),
+        /// URL of your deployed leaderboard Worker (not part of this repo),
         /// e.g. "https://ug-leaderboard.yourname.workers.dev". Empty = scores stay on this device.
         public static string LeaderboardUrl = "";
     }

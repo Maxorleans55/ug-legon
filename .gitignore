@@ -1,16 +1,23 @@
-# Exclude temporary verification previews and raw source video
-*_preview.png
-SaveInta.com_*.mp4
+# Unity: made again by the editor
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+*.csproj
+*.sln
+*.slnx
+.vs/
+.vscode/
+.idea/
+
+# Downloads used to make the campus map file
+/ug-osm.json
+/ug-osm-landmarks.json
+/terrain/
+
+__pycache__/
 .DS_Store
 Thumbs.db
-
-# Built at deploy time by tools/build-santa.sh
-santa/
-
-# Android app (Capacitor) build outputs
-node_modules/
-www/
-christmas-at-legon.apk
-christmas-at-legon-unsigned.ipa
-Payload/
-build/

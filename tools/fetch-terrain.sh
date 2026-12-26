@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Downloads open elevation tiles (AWS Terrain Tiles, Terrarium format) covering Legon
-# into terrain/ so the "Real Legon" mode can show the real hills.
+# into terrain/ so the campus map has the real hills.
 # Data: Mapzen/Linux Foundation Terrain Tiles (SRTM and other public sources),
 # https://registry.opendata.aws/terrain-tiles/
 set -uo pipefail
@@ -35,6 +35,6 @@ if [ "$ok" -gt 0 ]; then
   (IFS=,; echo "{\"zoom\":$Z,\"tiles\":[${files[*]}]}") > terrain/index.json
   echo "Downloaded $ok terrain tiles"
 else
-  echo "Terrain download failed; the site will try live tiles or stay flat."
+  echo "Terrain download failed; the campus will be flat."
 fi
 exit 0
