@@ -15,10 +15,6 @@
   <a href="../../releases/tag/ios-latest">iOS build</a>
 </p>
 
-<p align="center">
-  <img src="docs/screenshots/village-desktop.jpg" alt="The Christmas village at night" width="100%">
-</p>
-
 > **Not affiliated with the University of Ghana.** This is an independent, non-commercial fan project by students.
 
 ---
@@ -26,7 +22,6 @@
 ## Contents
 - [Features](#features)
 - [Legon Ops (Unity)](#-legon-ops-unity)
-- [Screenshots](#screenshots)
 - [Controls](#controls)
 - [Get the app](#get-the-app)
 - [Run it locally](#run-it-locally)
@@ -79,16 +74,6 @@ A Unity 6 first-person shooter in [`unity/`](unity/README.md), fought across the
 - An **animated logo intro** that starts the moment the app opens (tap to skip).
 - **Fits every screen:** phones (portrait and landscape), tablets and desktops, with touch controls and notch-safe spacing.
 - **Installable** on Android, iPhone/iPad (Home Screen) and desktop (Chrome/Edge).
-
-## Screenshots
-
-| Christmas village | Santa's Village |
-|---|---|
-| <img src="docs/screenshots/village-cathedral.jpg" alt="Gothic cathedral in the Christmas village"> | <img src="docs/screenshots/santas-village.jpg" alt="Santa's Village opened inside the app"> |
-
-| Logo intro | On a phone |
-|---|---|
-| <img src="docs/screenshots/logo-intro.jpg" alt="Animated logo intro frames"> | <img src="docs/screenshots/phone.jpg" alt="The app on a phone" width="220"> |
 
 ## Controls
 
@@ -183,7 +168,6 @@ App icon and splash sources are in `resources/`. Regenerate them with `npm run a
 ├── tools/                   Data and build scripts (OSM, terrain, Santa, www)
 ├── resources/               App icon and splash sources
 ├── android/  ios/           Capacitor native projects
-├── docs/screenshots/        README images
 └── .github/workflows/       deploy.yml (site), android.yml (APK), ios.yml (IPA)
 ```
 
