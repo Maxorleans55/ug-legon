@@ -1,4 +1,4 @@
-// Gift Hunt - starts the game automatically when you press Play in any scene of this project.
+// Legon Ops - starts the game automatically when you press Play in any scene of this project.
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -9,9 +9,9 @@ namespace GiftHunt
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {
-            if (Object.FindAnyObjectByType<GHGame>() != null) return;
+            if (Object.FindAnyObjectByType<GHWar>() != null) return;
             GHGraphics.Apply();
-            new GameObject("Gift Hunt").AddComponent<GHGame>();
+            new GameObject("Legon Ops").AddComponent<GHWar>();
         }
     }
 
